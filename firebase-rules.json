@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "rooms": {
+      ".read": true,
+      "$room": {
+        "$pid": {
+          ".write": true,
+          ".validate": "newData.hasChildren(['n','u'])"
+        }
+      }
+    },
+    "top": {
+      ".read": true,
+      ".indexOn": ["r"],
+      "$pid": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['n','b','r']) && newData.child('b').isNumber() && newData.child('r').isNumber() && newData.child('r').val() <= 5000 && newData.child('b').val() <= 1000000"
+      }
+    }
+  }
+}
