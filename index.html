@@ -180,6 +180,26 @@ h1.secret-found{ text-shadow:0 0 12px #75f5e6,0 0 24px #48b8ff }
 #modeTabs{margin:0 auto 6px}
 #lbTop{background:rgba(0,0,0,.45);padding:max(3px,calc(var(--u)*.6)) max(8px,calc(var(--u)*1.2));border-radius:8px;max-width:92%}
 .wrap canvas{filter:contrast(1.06) saturate(1.14)}
+
+/* Удобное сенсорное управление: скользящий руль, левша, наклон */
+#steerPad{pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;padding:calc(var(--u)*.9);border-radius:999px;background:rgba(0,0,0,.22)}
+#steerPad::after{content:'';position:absolute;inset:calc(var(--u)*-3) calc(var(--u)*-3) calc(var(--u)*-1.5) calc(var(--u)*-3)}
+#tc #steerPad button{pointer-events:none}
+#tc #steerPad button.hold{background:var(--snake);transform:scale(1.06)}
+.wrap.lefty .tl{left:auto;right:calc(var(--u)*1.5)}
+.wrap.lefty .tr{right:auto;left:calc(var(--u)*1.5)}
+body.touch .wrap.pfs.lefty .tl{left:auto;right:max(calc(var(--u)*2),env(safe-area-inset-right,0px))}
+body.touch .wrap.pfs.lefty .tr{right:auto;left:max(calc(var(--u)*2),env(safe-area-inset-left,0px))}
+.wrap.tilt #steerPad{display:none}
+#tc #tset{position:absolute;z-index:6;top:calc(var(--u)*1.2);left:calc(var(--u)*1.2 + max(44px,calc(var(--u)*6)) + 8px);width:max(44px,calc(var(--u)*6));height:max(44px,calc(var(--u)*6));padding:0;font-size:max(18px,calc(var(--u)*2.6))}
+.wrap:fullscreen #tc #tset{left:calc(var(--u)*1.2 + 2*(max(44px,calc(var(--u)*6)) + 8px))}
+.wrap.pfs #tc #tset{top:max(calc(var(--u)*1.2),env(safe-area-inset-top,0px));width:max(52px,calc(var(--u)*7));height:max(52px,calc(var(--u)*7));left:calc(max(calc(var(--u)*1.2),env(safe-area-inset-left,0px)) + 2*(max(52px,calc(var(--u)*7)) + 8px))}
+#ctlPanel{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
+#ctlPanel.open{display:flex}
+#ctlPanel .box{display:flex;flex-direction:column;gap:max(6px,calc(var(--u)*1));width:min(86%,calc(var(--u)*42));max-height:92%;overflow:auto;padding:calc(var(--u)*2);box-sizing:border-box;background:rgba(20,24,34,.97);border-radius:14px;color:#fff;text-align:center;font-size:max(14px,calc(var(--u)*2.2))}
+#ctlPanel button{min-height:44px;font-size:inherit;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+#ctlPanel button.okb{background:var(--snake);box-shadow:none}
+#ctlPanel small{font-size:.72em;opacity:.75;line-height:1.3}
 html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{touch-action:manipulation}*{-webkit-tap-highlight-color:transparent}
 .wrap.pfs,.wrap:fullscreen{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .wrap.pfs input{-webkit-user-select:text;user-select:text}
@@ -260,7 +280,7 @@ body>.row #pause,body>.row #fs,body>.row #sound,body>.row #qbtn,body>.row #fpsbt
 <body>
 <h1>Гонки 3D</h1>
 <div class="bar"><span>Счёт: <b id="s">0</b></span><span>Рекорд: <b id="b">0</b></span><span><b id="v">0</b> км/ч</span><span>🪙 <b id="cn">0</b></span><span id="nitro">Нитро: 100%</span><span id="shieldStatus" hidden>🛡 Щит</span><span id="brakeStatus"></span><span id="plc"></span><span id="onl"></span><span id="tm">☀️</span></div>
-<div class="wrap"><canvas id="c" width="1920" height="1080"></canvas><div id="ov" hidden></div><div id="pop"></div><div id="fps" hidden></div><div id="lap" hidden></div><div id="minimap" hidden><svg viewBox="0 0 200 300"><path id="radarPath" d="M 100 285 L 100 10" fill="none" stroke="#9aa0a6" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><polygon id="radarCar" points="100,276 92,292 108,292" fill="#ff3b2a" stroke="#fff" stroke-width="2"/></svg></div><div id="rkh" hidden><div class="rr"><span class="nm" id="rkYou"></span><i><b id="rkBy"></b></i></div><div class="rr"><span class="nm" id="rkFoe"></span><i><b id="rkBf" style="background:#ff5d5d"></b></i></div><div id="rkInfo"></div></div><div id="vs" hidden></div><div id="orT" hidden></div><div id="orRes" hidden></div><div id="players" hidden></div><div id="feed"></div><div id="rx" hidden><button data-x="👍">👍</button><button data-x="😂">😂</button><button data-x="🔥">🔥</button><button data-x="😱">😱</button><button data-x="GG">GG</button></div><button id="inv" hidden></button><div id="cdn" hidden></div><button id="fsx" aria-label="Выйти из полноэкранного режима">✕</button><div id="rot">Поверните телефон горизонтально</div><div id="tc" aria-label="Сенсорное управление"><div class="tl"><button data-d="-1" aria-label="Влево">◀</button><button data-d="1" aria-label="Вправо">▶</button></div><div class="tr"><button id="tn" aria-label="Нитро">⚡ Нитро</button><button id="tb" aria-label="Тормоз">🛑 Тормоз</button></div><button id="tp" aria-label="Пауза">⏸</button></div>
+<div class="wrap"><canvas id="c" width="1920" height="1080"></canvas><div id="ov" hidden></div><div id="pop"></div><div id="fps" hidden></div><div id="lap" hidden></div><div id="minimap" hidden><svg viewBox="0 0 200 300"><path id="radarPath" d="M 100 285 L 100 10" fill="none" stroke="#9aa0a6" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><polygon id="radarCar" points="100,276 92,292 108,292" fill="#ff3b2a" stroke="#fff" stroke-width="2"/></svg></div><div id="rkh" hidden><div class="rr"><span class="nm" id="rkYou"></span><i><b id="rkBy"></b></i></div><div class="rr"><span class="nm" id="rkFoe"></span><i><b id="rkBf" style="background:#ff5d5d"></b></i></div><div id="rkInfo"></div></div><div id="vs" hidden></div><div id="orT" hidden></div><div id="orRes" hidden></div><div id="players" hidden></div><div id="feed"></div><div id="rx" hidden><button data-x="👍">👍</button><button data-x="😂">😂</button><button data-x="🔥">🔥</button><button data-x="😱">😱</button><button data-x="GG">GG</button></div><button id="inv" hidden></button><div id="cdn" hidden></div><button id="fsx" aria-label="Выйти из полноэкранного режима">✕</button><div id="rot">Поверните телефон горизонтально</div><div id="tc" aria-label="Сенсорное управление"><div class="tl" id="steerPad"><button data-d="-1" aria-label="Влево">◀</button><button data-d="1" aria-label="Вправо">▶</button></div><div class="tr"><button id="tn" aria-label="Нитро">⚡ Нитро</button><button id="tb" aria-label="Тормоз">🛑 Тормоз</button></div><button id="tp" aria-label="Пауза">⏸</button><button id="tset" aria-label="Настройки управления">🎮</button></div><div id="ctlPanel"><div class="box"><b>🎮 Управление</b><button id="ctlTilt"></button><button id="ctlHand"></button><small>Наклон: держите телефон как руль. Центр запоминается при старте и после паузы.</small><button id="ctlOk" class="okb">Готово</button></div></div>
 <div id="lobby"><button id="gPrev" class="garArrow" aria-label="Предыдущая машина">‹</button><button id="gNext" class="garArrow" aria-label="Следующая машина">›</button><div id="gLock" role="img" aria-label="Машина не куплена">🔒</div><div class="lt"><h2 id="lt">Гонки 3D</h2><p id="msg" class="mo">Объезжайте машины и не врезайтесь</p><p class="mo">Рекорд: <b id="rec">0</b> · 🪙 <b id="rec2">0</b></p><div id="tro" class="mo"><div class="tl1"><span id="troRank">Бронза I</span><span>Рейтинг: <b id="troN">0</b></span><span title="Лучший рейтинг">макс. <b id="troPk">0</b></span></div><div class="tbar"><i id="tbarI"></i></div><div id="troNx"></div><div id="quests" aria-label="Задания дня"></div></div><div id="elo" class="mo"><div class="tl1"><span id="eloRank">Бронза I</span><span>Эло: <b id="eloN">1000</b></span><span id="eloD"></span><span title="Лучшее Эло">макс. <b id="eloPk">1000</b></span></div><div class="tbar"><i id="eloBar"></i></div><div id="eloNx"></div><div id="eloSt"></div></div><input id="nick" class="mo" maxlength="14" autocomplete="off" aria-label="Ваш ник" placeholder="Ваш ник"><p id="nickHint" class="mo" hidden style="font-size:.8em;margin:4px 0 0"></p><input id="chat" class="mo" hidden maxlength="60" autocomplete="off" placeholder="Чат: напишите и нажмите Enter" aria-label="Сообщение в чат"><button id="invGo" class="big mo" hidden>🏁 Позвать в заезд (90 с)</button><div class="lr mo onlonly"><input id="roomIn" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="Код комнаты" aria-label="Код комнаты"><button id="roomGo" class="big">Войти</button><button id="roomCp" class="big">🔗 Пригласить</button></div><div id="lbTop" class="mo" hidden></div></div>
 <div class="lb"><div class="go"><p id="ln">Машина крутится сама — потяни мышью или пальцем, чтобы покрутить вручную</p><div class="seg" id="cars" style="display:none" role="group" aria-label="Модель машины"><button data-ct="sport" class="on">Спорткар</button><button data-ct="sedan">Седан</button><button data-ct="hatch">Хэтчбек</button><button data-ct="suv">Внедорожник</button><button data-ct="pickup">Пикап</button><button data-ct="bus">Автобус</button></div><div class="paint-title">Выбери цвет машины</div><div class="sk" role="group" aria-label="Цвет машины"><button data-sk="d" class="on" style="background:#d6452d" aria-label="Красная"></button><button data-sk="#3f86d9,#1f5fae" style="background:#3f86d9" aria-label="Синяя"></button><button data-sk="#e08a2c,#a35a0c" style="background:#e08a2c" aria-label="Оранжевая"></button><button data-sk="#8a63d2,#5b3a9e" style="background:#8a63d2" aria-label="Фиолетовая"></button><button data-sk="#4f9a5c,#2b6636" style="background:#4f9a5c" aria-label="Зелёная"></button><button data-sk="#e56fa8,#a8386f" style="background:#e56fa8" aria-label="Розовая"></button><button data-sk="#d9b22c,#8a6d0a" style="background:#d9b22c" aria-label="Жёлтая"></button><button data-sk="#19b8c7,#08717d" style="background:#19b8c7" aria-label="Бирюзовая"></button><button data-sk="#e9edf2,#929eaa" style="background:#e9edf2" aria-label="Белая"></button><button data-sk="#343943,#111318" style="background:#343943" aria-label="Графитовая"></button><button data-sk="#a8d832,#5e8610" style="background:#a8d832" aria-label="Лаймовая"></button><button data-sk="#f04b3e,#98251f" style="background:#f04b3e" aria-label="Спортивная красная"></button><button data-sk="#b8a1ff,#6550a8" style="background:#b8a1ff" aria-label="Лавандовая"></button></div><div class="rimt">Цвет дисков</div><div class="sk rm" role="group" aria-label="Цвет дисков"><button data-rim="#c9ccd1" class="on" style="background:#c9ccd1" aria-label="Хром"></button><button data-rim="#16161a" style="background:#16161a" aria-label="Чёрные"></button><button data-rim="#e8b923" style="background:#e8b923" aria-label="Золото"></button><button data-rim="#e53935" style="background:#e53935" aria-label="Красные"></button><button data-rim="#ff8a1f" style="background:#ff8a1f" aria-label="Оранжевые"></button><button data-rim="#2fbf5b" style="background:#2fbf5b" aria-label="Зелёные"></button><button data-rim="#19d1d1" style="background:#19d1d1" aria-label="Бирюзовые"></button><button data-rim="#2f7fe0" style="background:#2f7fe0" aria-label="Синие"></button><button data-rim="#9b5cf0" style="background:#9b5cf0" aria-label="Фиолетовые"></button><button data-rim="#ff5fa8" style="background:#ff5fa8" aria-label="Розовые"></button><button data-rim="#f5f5f5" style="background:#f5f5f5" aria-label="Белые"></button><button data-rim="#b87333" style="background:#b87333" aria-label="Бронза"></button><button data-rim="rainbow" style="background:conic-gradient(#f33,#ff3,#3f3,#3ff,#33f,#f3f,#f33)" aria-label="Радужные"></button></div><div class="row2"><button id="garShop" class="big">🛒 Магазин</button><button id="garBack" class="big">Назад</button></div></div>
 <div class="so"><p>Ваши монеты: 🪙 <b id="shopCoins">0</b> — собирайте их на трассе</p><div class="seg" id="shopTabs" role="tablist"><button data-tab="cars" class="on">🚗 Машины</button><button data-tab="plates">🔢 Номера</button><button data-tab="colors">🎨 Цвета</button></div><div class="paint-title">Магазин машин</div><div class="seg" id="shopCars" role="group" aria-label="Машины в магазине"></div><p id="shopDesc"></p><div id="plShop"><canvas id="plPrev" width="256" height="64"></canvas><input id="plText" maxlength="8" autocomplete="off" placeholder="Текст номера (до 8 знаков)" aria-label="Текст номера"><div class="seg"><button id="plGen">🎲 Сгенерировать · 1000 🪙</button><button id="plClear">Пустой</button></div></div><div id="clShop"><div class="seg" id="clList" role="group" aria-label="Цвета подсветки"></div><p>Подсветка под машиной. Цвета по 100 🪙, радуга — 400 🪙.</p><button id="clBuy" class="big">Купить</button></div><div id="ufoLock"><div class="r"><input id="ufoCode" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Код доступа" aria-label="Код доступа к НЛО"><button id="ufoBtn" class="big">Ввести</button></div><p id="ufoMsg"></p></div><div class="row2"><button id="buyBtn" class="big">Купить</button><button id="shopGar" class="big">Гараж</button><button id="shopBack" class="big">Назад</button></div></div>
@@ -1334,7 +1354,7 @@ nitroActive=nitroHeld&&nitro>0&&!brakeHeld;
 if(nitroActive)nitro=Math.max(0,nitro-dt*(rkM?42:48));else nitro=Math.min(100,nitro+dt*(rkM?7:5));
 if(nitro<=0)nitroActive=false;
 if(nitroActive&&!pn)sfx('boost');pn=nitroActive;
-bm=brakeHeld?Math.max(0,bm-dt*.42):Math.min(1,bm+dt*1.1);if(bm<=.04)return over('stop');
+bm=brakeHeld?Math.max(0,bm-dt*.42):Math.min(1,bm+dt*.35);if(bm<=.04)return over('stop');
 const boost=nitroActive?1.7:1,brake=bm,actualSpeed=v*boost*brake,wv=actualSpeed*WS*(TR.f1?2:1);
 scroll(wv,dt);dist+=actualSpeed*dt/40;{const dir=(steerL||steerR)?(steerR?1:0)-(steerL?1:0):gpAx;vx+=(dir*15*SH*(rkM?1:1/(1+Math.max(0,actualSpeed/b-1)*.3))-vx)*Math.min(1,dt*(TR.grip||10)*(TR.f1&&!rkM?.8*(1-.3*rainK):1));const curveDrift=TR.f1?monoDrift(wv):Math.max(-11,Math.min(11,TC2(s0)*wv*11*(TR.slip||1)));cdVis=curveDrift;px+=(vx-curveDrift+(rkM||TR.f1||hp>=50?0:(1-hp/50)*1.3*pullDir))*dt;if(TR.f1){const lim=Math.min(rkM?6.2:5.6,monoLim(s0));wallOn=false;if(px>lim||px<-lim){const sg=px>0?1:-1;monoWall(sg,vx-curveDrift,dt);px=sg*lim}else wallT=0;if(wallOn){v*=Math.max(0,1-dt*1.1);hp=Math.max(0,hp-dt*8);lapClean=false}if(hp<=0&&running)return over()}else if(px>5){px=5;vx=0}else if(px<-5){px=-5;vx=0}}
 sf=Math.max(0,Math.min(1,(actualSpeed-b*1.25)/(b*1.1)));cam.fov=52+Math.min(24,(actualSpeed-b)/b*10)+nf*9;cam.updateProjectionMatrix();
@@ -1408,7 +1428,7 @@ if(e.code==='ArrowLeft'||e.code==='KeyA')steerL=false;
 if(e.code==='ArrowRight'||e.code==='KeyD')steerR=false;
 });
 addEventListener('blur',()=>{nitroHeld=false;brakeHeld=false;steerPtr=null;dragging=false;steerL=steerR=false});
-document.querySelectorAll('.pad button,#tc button[data-d]').forEach(b=>{const d=+b.dataset.d,set=v=>{if(d<0)steerL=v;else steerR=v};
+document.querySelectorAll('.pad button').forEach(b=>{const d=+b.dataset.d,set=v=>{if(d<0)steerL=v;else steerR=v};
 b.addEventListener('pointerdown',e=>{e.preventDefault();if(running&&!paused)set(true)});
 for(const n of['pointerup','pointerleave','pointercancel'])b.addEventListener(n,()=>set(false))});
 const steerBy=e=>{const r=C.getBoundingClientRect(),left=e.clientX<r.left+r.width/2;steerL=left;steerR=!left};
@@ -1416,6 +1436,7 @@ C.addEventListener('contextmenu',e=>e.preventDefault());
 C.addEventListener('pointerdown',e=>{
 if(e.pointerType==='mouse'&&e.button!==0)return;
 if(running&&!paused){
+  if(typeof tiltOn!=='undefined'&&tiltOn)return;
   steerPtr=e.pointerId;steerBy(e);
   // Не захватываем мышь: в полноэкранном режиме захват указателя
   // в некоторых браузерах мешает нормальному движению курсора.
@@ -1574,6 +1595,47 @@ for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListe
 holdBtn('tn',()=>{if(running&&!paused&&nitro>0){nitroHeld=true;audioReady()}},()=>{nitroHeld=false});
 holdBtn('tb',()=>{if(running&&!paused)brakeHeld=true},()=>{brakeHeld=false});
 $('tc').addEventListener('contextmenu',e=>e.preventDefault());
+// ===== Удобное управление на телефоне: скользящий руль, режим левши, руль наклоном =====
+const stPad=$('steerPad'),stBtns=[...stPad.querySelectorAll('button')];let padPtr=null;
+const padSet=e=>{const r=stPad.getBoundingClientRect(),L=e.clientX<r.left+r.width/2;steerL=L;steerR=!L;stBtns[0].classList.toggle('hold',L);stBtns[1].classList.toggle('hold',!L)};
+const padOff=()=>{padPtr=null;steerL=steerR=false;stBtns.forEach(b=>b.classList.remove('hold'))};
+stPad.addEventListener('pointerdown',e=>{e.preventDefault();if(!(running&&!paused))return;audioReady();padPtr=e.pointerId;try{stPad.setPointerCapture(e.pointerId)}catch(_){}padSet(e);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}});
+stPad.addEventListener('pointermove',e=>{if(e.pointerId===padPtr&&running&&!paused)padSet(e)});
+for(const n of['pointerup','pointercancel','lostpointercapture'])stPad.addEventListener(n,e=>{if(padPtr!==null&&(n==='lostpointercapture'||e.pointerId===padPtr))padOff()});
+stPad.addEventListener('contextmenu',e=>e.preventDefault());
+
+let tiltOn=false,tiltN=null,tiltSeen=false,leftyOn=false;
+const ctlSave=()=>{try{localStorage.setItem('race3d-ctl-left',leftyOn?1:0);localStorage.setItem('race3d-ctl-tilt',tiltOn?1:0)}catch(_){}};
+function ctlUi(){$('ctlTilt').textContent='Руль: '+(tiltOn?'📱 Наклон телефона':'👆 Кнопки (можно скользить)');$('ctlHand').textContent='Кнопки: '+(leftyOn?'🫲 Левша (руль справа)':'🫱 Правша (руль слева)');wrapEl.classList.toggle('lefty',leftyOn);wrapEl.classList.toggle('tilt',tiltOn)}
+function tiltHandler(e){
+  tiltSeen=true;if(!tiltOn)return;
+  if(!(running&&!paused)){tiltN=null;steerL=steerR=false;return}
+  if(e.beta==null||e.gamma==null)return;
+  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,a=(((screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:(+window.orientation||0))%360)+360)%360,
+  dx=Math.sin(g)*Math.cos(b),dy=-Math.sin(b),gx=a===90?-dy:a===270?dy:a===180?-dx:dx;
+  if(tiltN===null)tiltN=gx;
+  const t=gx-tiltN,on=.14,off=.07;
+  if(t>on){steerR=true;steerL=false}else if(t<-on){steerL=true;steerR=false}
+  else{if(steerR&&t<off)steerR=false;if(steerL&&t>-off)steerL=false}
+}
+async function setTilt(on,quiet){
+  if(on){
+    try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){if(!quiet)popup('Нет доступа к датчикам наклона');return}}}
+    catch(_){if(!quiet)popup('Наклон недоступен');return}
+    if(!('DeviceOrientationEvent' in window)){if(!quiet)popup('Датчик наклона не найден');return}
+    tiltSeen=false;tiltN=null;addEventListener('deviceorientation',tiltHandler);tiltOn=true;
+    setTimeout(()=>{if(tiltOn&&!tiltSeen){tiltOn=false;removeEventListener('deviceorientation',tiltHandler);ctlUi();ctlSave();popup('Датчик наклона не найден: включены кнопки')}},2000);
+  }else{tiltOn=false;removeEventListener('deviceorientation',tiltHandler);padOff()}
+  tiltN=null;steerL=steerR=false;ctlUi();ctlSave();
+}
+function ctlOpen(on){wrapEl.classList.toggle('lefty',leftyOn);$('ctlPanel').classList.toggle('open',on);if(on){ctlUi();if(running&&!paused)pauseBtn.click()}else if(running&&paused)pauseBtn.click()}
+$('tset').onclick=()=>{sfx('click');ctlOpen(true)};
+$('ctlOk').onclick=()=>{sfx('click');ctlOpen(false)};
+$('ctlTilt').onclick=()=>{sfx('click');setTilt(!tiltOn)};
+$('ctlHand').onclick=()=>{sfx('click');leftyOn=!leftyOn;ctlUi();ctlSave()};
+try{leftyOn=localStorage.getItem('race3d-ctl-left')==='1';if(localStorage.getItem('race3d-ctl-tilt')==='1'&&!(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'))setTilt(true,true)}catch(_){}
+ctlUi();
+
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.classList.add('touch');else if(e.pointerType==='mouse')document.body.classList.remove('touch')},true);
 addEventListener('keydown',()=>document.body.classList.remove('touch'));
 
