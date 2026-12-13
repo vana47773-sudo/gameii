@@ -2141,7 +2141,8 @@ if('serviceWorker' in navigator){
 
 
 <style>
-#xfBtn{position:fixed;left:6px;top:6px;z-index:99998;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:16px;opacity:.45}
+#xfBtn{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:99998;min-height:48px;padding:0 16px;border-radius:24px;border:0;background:#2f7cf6;color:#fff;font:600 15px sans-serif;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+#xfBtn[hidden]{display:none}
 #xfBox{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:14px;font-family:sans-serif}
 #xfBox.on{display:flex}
 #xfIn{background:#1c2430;color:#fff;border-radius:14px;padding:16px;width:min(100%,420px);max-height:92vh;overflow:auto}
@@ -2151,7 +2152,7 @@ if('serviceWorker' in navigator){
 #xfIn button.g{background:#445}
 #xfMsg{min-height:18px;font-size:13px;color:#8fe39a}
 </style>
-<button id="xfBtn" type="button" aria-label="Перенос прогресса">💾</button>
+<button id="xfBtn" type="button" aria-label="Перенос прогресса">💾 Перенос прогресса</button>
 <div id="xfBox"><div id="xfIn">
 <h3>💾 Перенос прогресса</h3>
 <p><b>1.</b> На старом устройстве нажмите «Получить код» и скопируйте его.</p>
@@ -2162,6 +2163,7 @@ if('serviceWorker' in navigator){
 </div></div>
 <script>
 (function(){
+(function(){var l=document.getElementById('lobby'),b=document.getElementById('xfBtn');function u(){b.hidden=!!(l&&l.hidden)}u();if(l)new MutationObserver(u).observe(l,{attributes:true,attributeFilter:['hidden']})})();
 var $=function(i){return document.getElementById(i)},P='race3d-',ta=$('xfTa'),msg=$('xfMsg');
 function say(t,bad){msg.style.color=bad?'#ff8a8a':'#8fe39a';msg.textContent=t}
 function enc(s){return btoa(unescape(encodeURIComponent(s)))}
