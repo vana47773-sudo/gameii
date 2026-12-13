@@ -916,7 +916,7 @@ const len=Math.min(7,wv*.05*(1+nf));fxL.material.opacity=Math.min(.55,.2+.35*nf)
 for(let i=0;i<fxN;i++){const p=fxA[i];p[2]+=wv*dt*1.15;if(p[2]>12){fxPlace(p);p[2]=-90-Math.random()*20}fxP[i*6]=p[0];fxP[i*6+1]=p[1];fxP[i*6+2]=p[2];fxP[i*6+3]=p[0];fxP[i*6+4]=p[1];fxP[i*6+5]=p[2]-len}
 fxG.attributes.position.needsUpdate=true}
 function scroll(wv,dt){fxUpdate(wv,dt);s0+=wv*dt;tex.offset.y=(tex.offset.y+wv*dt/12)%1;for(const t of trees){t.position.z+=wv*dt;if(t.position.z>14)t.position.z-=196}}
-function clearAll(){s0=0;py=pvy=0;air=false;prevGh=0;pitchS=0;rampT=3;for(const r of ramps)scene.remove(r.m);ramps=[];for(const m of debris)scene.remove(m);debris=[];for(const e of enemies)scene.remove(e.m);enemies=[];for(const c of coins)scene.remove(c.m);coins=[];player.visible=true}
+function clearAll(){s0=0;py=pvy=0;fly=0;air=false;prevGh=0;pitchS=0;rampT=3;for(const r of ramps)scene.remove(r.m);ramps=[];for(const m of debris)scene.remove(m);debris=[];for(const e of enemies)scene.remove(e.m);enemies=[];for(const c of coins)scene.remove(c.m);coins=[];player.visible=true}
 const ownedCar=()=>{try{const t=localStorage.getItem('race3d-car');if(owned.includes(t))return t}catch(e){}return 'sedan'};
 let gSel=0;
 function gLockUi(){$('gLock').style.display=garage&&!shopMode&&!owned.includes(curCar)?'flex':'none'}
@@ -1026,6 +1026,7 @@ const bkk=Math.max(gm,lk);bsz+=((curCar==='bus'?1:curCar==='limo'?.4:0)-bsz)*Mat
 if(nf>.02){cam.position.x+=(Math.random()-.5)*nf*.1;cam.position.y+=(Math.random()-.5)*nf*.1}
 if(shake>0){cam.position.x+=(Math.random()-.5)*shake*.08;cam.position.y+=(Math.random()-.5)*shake*.08;shake=Math.max(0,shake-dt*30)}
 cam.lookAt(L(px*.45+off(35)*.5,px,lk),L(0,L(1,.75,gm),lk)+py*.3+bsz*bkk*1.6,L(-20,0,lk));sky.position.copy(cam.position);pitchS+=((running?(air?Math.max(-.5,Math.min(.5,pvy*.02)):(prevGh>.1?Math.atan(RH/RL):0)):0)+(running?(nitroActive?.035:0)-(brakeHeld?.04:0):0)-pitchS)*Math.min(1,dt*12);
+if(!running&&!dead){fly*=Math.max(0,1-dt*10);if(fly<.01)fly=0;if(!air&&Math.abs(py)>.001)py*=Math.max(0,1-dt*10)}
 if(player.userData.bus)player.userData.bus(bkk);player.position.set(px,py+fly+.13*gm,0);{const c=player.userData.cs;c.visible=gm<.02;c.position.y=.02-py}garG.visible=gm>.02;garG.position.x=px;ring.material.color.copy(pm1.color);gl1.intensity=gm*1.6;gl2.intensity=gm*1.4;gl1.position.x=px-6;gl2.position.x=px+6;gl3.position.set(px,5.5,2);gl3.intensity=gm*1.7;room.visible=gm>.01;room.position.x=px;blob.visible=gm>.02;for(const m of roomMats)m.opacity=gm;player.rotation.set(pitchS,carRot-(running?vx*.025:0),running?vx*.006:0);if(!running||paused||gm>.05)fxL.visible=false;R.render(scene,cam)}
 addEventListener('keydown',e=>{
 if(e.target&&e.target.tagName==='INPUT')return;
