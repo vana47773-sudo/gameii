@@ -4,8 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Гонки 3D</title>
-<meta name="claude:search" content="Трёхмерные аркадные гонки в браузере. Выбираешь машину в гараже, едешь по трассам (лес, пустыня, зима, город, Монако), собираешь монеты, используешь нитро и покупаешь новые машины. Есть ранговый бой с реальными игроками (подбор по Эло) или с ботом, если никто не ищет бой. Похоже на Traffic Racer.">
+<meta name="claude:search" content="Трёхмерные аркадные гонки в браузере. Выбираешь машину в гараже, едешь по трассам (лес, пустыня, зима, город, Монако), собираешь монеты, используешь нитро и покупаешь новые машины. Есть ранговый бой с ботом. Похоже на Traffic Racer.">
 <meta name="description" content="Трёхмерные аркадные гонки: онлайн, рейтинг, гараж, магазин машин, неон и несколько трасс">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101a13">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Гонки 3D">
 <style>
 :root{--bg:#f2f5ef;--panel:#e3eadc;--ink:#1d2a1f;--snake:#d6452d;--head:#8f1f1a;--grid:#8fc27a;--road:#4a5056;--line:#f1f1e6;--sky:#bfe3f5;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -42,6 +50,18 @@ body>h1{display:none}
 .wrap>#hudBar span:empty{display:none}
 #lobby:not([hidden])~#hudBar{display:none}
 #shopBtn{display:none!important}
+.nukeFx{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden;border-radius:10px;animation:nkOut 4.4s linear forwards}
+.nukeFx .nf{position:absolute;inset:0;background:radial-gradient(circle at 50% 62%,#fff 0,#ffeaa6 22%,#ff8a1f 55%,#6a1500 100%);animation:nkFlash 4.4s ease-out forwards}
+.nukeFx .nm{position:absolute;left:50%;bottom:0;width:calc(var(--u)*34);height:calc(var(--u)*34);margin-left:calc(var(--u)*-17);transform-origin:50% 100%;animation:nkRise 3.4s .7s cubic-bezier(.2,.7,.3,1) both}
+.nukeFx .ns{position:absolute;left:50%;bottom:0;width:calc(var(--u)*8);height:calc(var(--u)*21);margin-left:calc(var(--u)*-4);border-radius:40% 40% 10% 10%;background:linear-gradient(90deg,#4a1000,#ff8a1f 45%,#ffd27a 55%,#4a1000)}
+.nukeFx .nc{position:absolute;left:50%;top:0;width:calc(var(--u)*31);height:calc(var(--u)*19);margin-left:calc(var(--u)*-15.5);border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#fff3c4 0,#ffb13b 35%,#d4410c 65%,#3a0c00 100%)}
+.nukeFx .nt{position:absolute;left:0;right:0;top:12%;text-align:center;color:#fff;font-weight:900;font-size:max(18px,calc(var(--u)*5.5));line-height:1.15;text-shadow:0 0 8px #000,0 3px 18px #000;opacity:0;animation:nkText 3.4s 1s ease-out both}
+.nukeFx .nt small{display:block;font-size:.42em;font-weight:700;margin-top:.4em}
+@keyframes nkFlash{0%{opacity:0}7%{opacity:1}30%{opacity:1}100%{opacity:0}}
+@keyframes nkRise{0%{transform:scale(.04);opacity:0}15%{opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes nkText{0%{opacity:0;transform:scale(.7)}25%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1.04)}}
+@keyframes nkOut{0%,84%{opacity:1}100%{opacity:0}}
+
 #lobby>#quests{position:absolute;top:calc(var(--u)*1.2);left:max(calc(var(--u)*1.2),env(safe-area-inset-left,0px));z-index:5;max-width:34%;box-sizing:border-box;text-align:left;font-size:max(8px,calc(var(--u)*1.05));line-height:1.3;padding:calc(var(--u)*.6) calc(var(--u)*.9);border-radius:calc(var(--u)*.8);background:rgba(0,0,0,.42);pointer-events:none}
 #lobby>#quests:empty{display:none}
 #lobby.gar>#quests,#lobby.shp>#quests,#lobby.lmenu>#quests{display:none!important}
@@ -230,9 +250,16 @@ body.touch .wrap.pfs .tr{right:max(calc(var(--u)*2),env(safe-area-inset-right,0p
 body.touch .wrap.pfs .tl button{width:max(84px,calc(var(--u)*16));height:max(84px,calc(var(--u)*16));font-size:max(28px,calc(var(--u)*5));background:rgba(0,0,0,.35)}
 body.touch .wrap.pfs .tr button{width:max(120px,calc(var(--u)*24));height:max(62px,calc(var(--u)*10));font-size:max(17px,calc(var(--u)*3));border-radius:calc(var(--u)*3)}
 body.touch .wrap.pfs #lobby{font-size:max(12px,calc(var(--u)*1.9))}
-body.touch .wrap.pfs #lobby .seg button{min-height:34px;padding:max(5px,calc(var(--u)*.7)) max(10px,calc(var(--u)*1.4))}
-body.touch .wrap.pfs #lobby .big{min-height:42px;font-size:max(14px,calc(var(--u)*2.4))}
+body.touch .wrap.pfs #lobby .seg button{min-height:44px;padding:max(7px,calc(var(--u)*.9)) max(10px,calc(var(--u)*1.4))}
+body.touch .wrap.pfs #lobby .big{min-height:48px;font-size:max(14px,calc(var(--u)*2.4))}
 body.touch .wrap.pfs #nick,body.touch .wrap.pfs #chat{font-size:16px}
+/* ===== Всё — в зоне большого пальца на телефоне ===== */
+body.touch .wrap.pfs #menuBtn{top:auto;bottom:max(calc(var(--u)*1.2),env(safe-area-inset-bottom,0px));min-height:48px}
+body.touch .wrap.pfs .garArrow{top:64%;width:max(58px,calc(var(--u)*10));height:max(58px,calc(var(--u)*10));font-size:max(30px,calc(var(--u)*6))}
+body.touch .wrap.pfs #gLock{top:62%}
+body.touch .wrap.pfs .row2{gap:max(10px,calc(var(--u)*1.6))}
+body.touch .wrap.pfs #lobby .sk button{width:max(38px,calc(var(--u)*7));height:max(38px,calc(var(--u)*4.8))}
+body.touch .wrap.pfs #lobby .sk.rm button{width:max(30px,calc(var(--u)*3.8));height:max(30px,calc(var(--u)*3.8))}
 @media (max-height:520px){.wrap.pfs #msg,.wrap.pfs #troNx,.wrap.pfs .paint-title,.wrap.pfs #ln{display:none}.wrap.pfs #lobby h2{font-size:1.25em;margin:0}.wrap.pfs #lobby p{margin:0}}
 .wrap.pfs #rot{display:none}
 @media (orientation:portrait){.wrap.pfs #rot{display:flex;position:fixed;inset:0;z-index:30;top:0;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:rgba(5,10,20,.92);font-size:20px;opacity:1;pointer-events:auto;padding:24px;line-height:1.4}
@@ -561,6 +588,7 @@ g.traverse(o=>{if(o.isMesh)o.castShadow=!o.userData.s});return g}
 BT.wedge={L:4.4,W:1.78,r:.36,body:[[0,.3],[0,.55],[1.6,.82],[3.2,1.02],[4.4,1.06],[4.4,.3]],cab:[[1.5,.85],[2.3,1.3],[3.1,1.3],[3.5,1.0]],roof:[2.3,3.1,1.3],hl:.46,gy:.4,ly:.36,tl:.82,ty:.6,hd:.9,my:.95,sy:.34,gw:.8};
 BT.muscle={L:4.9,W:1.82,r:.4,body:[[0,.34],[0,.9],[.4,1.02],[2.4,1.06],[4.2,1.0],[4.9,.82],[4.9,.34]],cab:[[2.3,1.05],[2.8,1.5],[3.7,1.5],[4.15,1.02]],roof:[2.8,3.7,1.5],hl:.72,gy:.55,ly:.42,tl:.72,ty:.62,hd:1.05,my:1.12,sy:.38,gw:1};
 BT.van={L:4.5,W:1.84,r:.38,body:[[0,.4],[0,.92],[.8,1.12],[4.5,1.16],[4.5,.4]],cab:[[.7,1.12],[1.1,2.0],[4.3,2.0],[4.5,1.16]],roof:[1.1,4.3,2.0],hl:.75,gy:.6,ly:.46,tl:1,ty:.7,hd:1.2,my:1.25,sy:.44,gw:.95};
+BT.nuke=Object.assign({},BT.van);
 BT.monster={L:4.8,W:2.05,r:.78,body:[[0,.95],[0,1.55],[.4,1.65],[4.4,1.65],[4.8,1.4],[4.8,.95]],cab:[[.5,1.65],[.9,2.35],[3.3,2.35],[3.8,1.65]],roof:[.9,3.3,2.35],hl:1.3,gy:1.1,ly:1.0,tl:1.25,ty:1.15,hd:1.8,my:1.8,sy:.95,gw:1.1};
 BT.hover={L:4.2,W:1.8,r:.36,body:[[0,.35],[0,.72],[1.2,.9],[3.0,1.02],[4.2,1.02],[4.2,.35]],cab:[[1.0,.9],[1.6,1.38],[2.9,1.38],[3.3,1.02]],roof:[1.6,2.9,1.38],hl:.6,gy:.5,ly:.4,tl:.8,ty:.62,hd:.9,my:1,sy:.38,gw:.85};
 BT.f1=Object.assign({},BT.sport,{L:4.8,W:1.9,r:.42,gb:null,gc:null,gcs:null});
@@ -590,7 +618,16 @@ for(const s of[-1,1])for(const z of[-(T.L/2-.78),T.L/2-.78]){const d=new THREE.M
 const st=new THREE.Mesh(new THREE.BoxGeometry(T.W-.3,.06,.05),new THREE.MeshBasicMaterial({color:0x66e0ff}));st.position.set(0,.62,T.L/2+.12);st.userData.s=1;g.add(st)}
 for(const k in ALIAS)BT[k]=BT[ALIAS[k].b];
 const BASEOF=t=>ALIAS[t]?ALIAS[t].b:t;
-function makeCar(m1,m2,sp,type){const a=ALIAS[type],g=makeCar0(m1,m2,sp,a?a.b:type);if(a)g.scale.set(a.s[0],a.s[1],a.s[2]);if(type==='hover')hoverFx(g);return g}
+function makeCar(m1,m2,sp,type){const a=ALIAS[type],g=makeCar0(m1,m2,sp,a?a.b:type);if(a)g.scale.set(a.s[0],a.s[1],a.s[2]);if(type==='hover')hoverFx(g);if(type==='nuke')nukeFx(g);return g}
+function nukeFx(g){const T=BT.nuke,ol=mat('#59693a'),dk=mat('#2c3320'),yw=mat('#f2c12e'),ry=T.roof[2]+.06,y=ry+.55,z0=.3;
+const add=(geo,m,X,Y,Z,rx)=>{const o=new THREE.Mesh(geo,m);o.position.set(X,Y,Z);if(rx)o.rotation.x=rx;o.userData.s=1;g.add(o);return o};
+add(new THREE.CylinderGeometry(.5,.5,2.4,18),ol,0,y,z0,Math.PI/2);
+add(new THREE.ConeGeometry(.5,.8,18),ol,0,y,z0-1.6,-Math.PI/2);
+add(new THREE.CylinderGeometry(.52,.52,.2,18),yw,0,y,z0-.45,Math.PI/2);
+add(new THREE.CylinderGeometry(.52,.52,.2,18),yw,0,y,z0+.35,Math.PI/2);
+add(new THREE.CylinderGeometry(.53,.53,.08,18),dk,0,y,z0-.05,Math.PI/2);
+add(new THREE.BoxGeometry(.06,1.3,.6),dk,0,y,z0+1.35);add(new THREE.BoxGeometry(1.3,.06,.6),dk,0,y,z0+1.35);
+for(const z of[-.4,.9])add(new THREE.BoxGeometry(.8,.14,.2),dk,0,ry+.04,z0+z)}
 function makeF1(m1,m2){
 const T=BT.f1,L=T.L,W=T.W,r=T.r,g=new THREE.Group();
 const add=(geo,m,X,Y,Z,s)=>{const o=new THREE.Mesh(geo,m);o.position.set(X,Y,Z);o.userData.s=s;g.add(o);return o};
@@ -1168,7 +1205,8 @@ const NEW_CARS=[['van','Фургон Семейный',300,.88,.9,'Просто�
 ['roadster','Родстер Бриз',1200,1.08,1.12,'Открытый двухместный родстер с дугой безопасности.'],
 ['rally','Ралли Х',1600,1.1,1.16,'Заряженный хэтчбек с крылом и воздухозаборником на капоте.'],
 ['buggy','Багги Дюна',2000,1.05,1.05,'Лёгкая открытая рама с огромными колёсами.'],
-['gt','Гран-Турер',3000,1,1.24,'Длинный капот и низкая посадка: быстрый дальнобойщик.']];
+['gt','Гран-Турер',3000,1,1.24,'Длинный капот и низкая посадка: быстрый дальнобойщик.'],
+['nuke','☢️ Ядерная бомба',Infinity,.78,.9,'Секретная машина с ядерной бомбой на крыше. Если она разбивается, взрыв убивает всех настоящих игроков в комнате. Открывается по коду.']];
 const FLY=new Set(['ufo','hover']);const SPD={sedan:1,hatch:.97,suv:.95,pickup:.93,sport:1.1,limo:.98,bus:.85,ufo:1.2};
 for(const c of NEW_CARS){CAR_IDS.splice(CAR_IDS.indexOf('bus'),0,c[0]);PRICE[c[0]]=c[2];CN[c[0]]=c[1];HV[c[0]]=c[3];SPD[c[0]]=c[4];CD[c[0]]=c[5]+(c[0]==='future'?' Макс. скорость +1,5% к лидеру':' Макс. скорость ×'+c[4])}
 const priceTxt=t=>PRICE[t]===Infinity?'∞':PRICE[t];
@@ -1198,10 +1236,10 @@ player.userData.w=n.userData.w;player.userData.cs=n.userData.cs;player.userData.
 for(const f of flames)f.position.z=BT[t].L/2+.3;
 SH=HV[t]||1;HZ=(b=>b==='bus'||b==='monster'||b==='van'?4.2:b==='limo'?4.4:b==='ufo'?3:3.8)(BASEOF(t));if(typeof carNeon!=='undefined'){carNeon.scale.set(BT[t].W+1.8,BT[t].L+1.8,1)}
 document.querySelectorAll('[data-ct]').forEach(b=>b.classList.toggle('on',b.dataset.ct===t));
-pm1.color.set(t==='bus'?'#2f7fd8':t==='future'?'#c5ccd1':(t==='ufo'||t==='hover')?'#9aa6b0':css('--snake')||'#d6452d');pm2.color.set(t==='bus'?'#4aa3f0':t==='future'?'#69747d':t==='ufo'?'#6dffcf':css('--head')||'#a02a17');
-document.querySelectorAll('[data-sk]').forEach(b=>{const lk=t==='bus'||t==='ufo';b.disabled=lk;b.style.opacity=lk?.35:'';b.style.cursor=lk?'not-allowed':''})}
+pm1.color.set(t==='nuke'?'#6a7a43':t==='bus'?'#2f7fd8':t==='future'?'#c5ccd1':(t==='ufo'||t==='hover')?'#9aa6b0':css('--snake')||'#d6452d');pm2.color.set(t==='nuke'?'#3c4727':t==='bus'?'#4aa3f0':t==='future'?'#69747d':t==='ufo'?'#6dffcf':css('--head')||'#a02a17');
+document.querySelectorAll('[data-sk]').forEach(b=>{const lk=t==='bus'||t==='ufo'||t==='nuke';b.disabled=lk;b.style.opacity=lk?.35:'';b.style.cursor=lk?'not-allowed':''})}
 function refresh(){const s=getComputedStyle(document.documentElement);for(const n of['--grid','--snake','--head','--road','--line','--sky'])cache[n]=s.getPropertyValue(n).trim();
-pm1.color.set(curCar==='bus'?'#2f7fd8':curCar==='future'?'#c5ccd1':css('--snake'));pm2.color.set(curCar==='bus'?'#4aa3f0':curCar==='future'?'#69747d':css('--head'));paintRoad();detailRoad()}
+pm1.color.set(curCar==='nuke'?'#6a7a43':curCar==='bus'?'#2f7fd8':curCar==='future'?'#c5ccd1':css('--snake'));pm2.color.set(curCar==='nuke'?'#3c4727':curCar==='bus'?'#4aa3f0':curCar==='future'?'#69747d':css('--head'));paintRoad();detailRoad()}
 refresh();setTrack(savedTrack);setCarType(savedCar);const themeQuery=matchMedia('(prefers-color-scheme: dark)');if(themeQuery.addEventListener)themeQuery.addEventListener('change',refresh);else if(themeQuery.addListener)themeQuery.addListener(refresh);
 // Трасса с поворотами: ось дороги C(s) — сумма двух синусоид. Всё в сцене сдвигается
 // относительно машины, так что под машиной дорога всегда прямая, а впереди изгибается.
@@ -1340,8 +1378,8 @@ QS.forEach((q,i)=>{if(Q.k[i])return;Q.p[i]=q[2]?Q.p[i]+v[i]:Math.max(Q.p[i],v[i]
 try{localStorage.setItem('race3d-quests',JSON.stringify(Q))}catch(e){}
 if(g){coinTot+=g;try{localStorage.setItem('race3d-coins',coinTot)}catch(e){}coinUi();return '📋 Задание выполнено! 🪙 +'+g}return ''}
 questUi();
-function over(why){if(rkM&&!dead)return rkOver(why);if(orOn){orOn=false;orShow=true;orPaid=0;orShowT=Date.now();orTEl.hidden=true}deadTitle=why==='time'?'Время вышло!':why==='stop'?'Остановка!':'Авария!';running=false;dead=true;nitroHeld=false;nitroActive=false;brakeHeld=false;steerL=steerR=false;vx=0;py=pvy=0;air=false;prevGh=0;player.position.x=px;player.rotation.set(0,0,0);if(why==='stop'||why==='time'){shake=0;sfx(why==='time'?'bonus':'brake')}else{shake=14;sfx('crash');boom()}const sc=Math.floor(dist);awardTro(sc);if(omode)lbPush();{const qm=questTick(sc);if(qm)troUp=troUp?troUp+'  '+qm:qm}if(sc>best){best=sc;bEl.textContent=best;try{localStorage.setItem('race3d-best',best)}catch(e){}}
-setTimeout(()=>{if(dead)showLobby((why==='time'?'Время вышло! Счёт: ':why==='stop'?'Остановились! Счёт: ':'Авария! Счёт: ')+sc+(runCoins?'   🪙 +'+runCoins:'')+'   '+troInfo);troUi();questUi();if(troUp)popup(troUp)},1300)}
+function over(why){if(rkM&&!dead)return rkOver(why);if(orOn){orOn=false;orShow=true;orPaid=0;orShowT=Date.now();orTEl.hidden=true}deadTitle=why==='time'?'Время вышло!':why==='stop'?'Остановка!':why==='nuke'?'☢️ Ядерный взрыв!':'Авария!';running=false;dead=true;nitroHeld=false;nitroActive=false;brakeHeld=false;steerL=steerR=false;vx=0;py=pvy=0;air=false;prevGh=0;player.position.x=px;player.rotation.set(0,0,0);if(why==='stop'||why==='time'){shake=0;sfx(why==='time'?'bonus':'brake')}else{shake=14;sfx('crash');boom();if(curCar==='nuke'&&why!=='nuke')nukeBlast()}const sc=Math.floor(dist);awardTro(sc);if(omode)lbPush();{const qm=questTick(sc);if(qm)troUp=troUp?troUp+'  '+qm:qm}if(sc>best){best=sc;bEl.textContent=best;try{localStorage.setItem('race3d-best',best)}catch(e){}}
+setTimeout(()=>{if(dead)showLobby((why==='time'?'Время вышло! Счёт: ':why==='stop'?'Остановились! Счёт: ':why==='nuke'?'☢️ Ядерный взрыв! Счёт: ':'Авария! Счёт: ')+sc+(runCoins?'   🪙 +'+runCoins:'')+'   '+troInfo);troUi();questUi();if(troUp)popup(troUp)},1300)}
 function move(d){if(running&&!paused){const old=lane;lane=Math.max(0,Math.min(NL-1,lane+d));if(old!==lane)sfx('shift')}}
 function spawn(){const n=enemies.filter(e=>e.z<-50);if(n.length>=(rkM||dist<250?2:3))return;const free=[0,1,2,3].filter(i=>!n.some(e=>e.lane==i)&&!ramps.some(r=>r.lane==i&&r.z<-50)&&!coins.some(c=>c.lane==i&&c.z<-45));if(!free.length)return;
 const l=free[Math.random()*free.length|0],c=COLS[Math.random()*COLS.length|0],m=makeCar(mat(c[0]),mat(c[1]),0,ETYPES[Math.random()*ETYPES.length|0]);const z0=TR.f1?-170:-80;m.position.set(lx(l),0,z0);scene.add(m);enemies.push({lane:l,z:z0,m})}
@@ -1423,7 +1461,7 @@ if(inLobby&&garage){if(!dragging){carRot+=(spin+.7)*dt;spin*=Math.pow(.02,dt)}}
 else{spin=0;carRot=Math.atan2(Math.sin(carRot),Math.cos(carRot));carRot*=1-Math.min(1,dt*8)}
 gm+=((garage?1:0)-gm)*Math.min(1,dt*6);sun.intensity*=1-.85*gm;hemi.intensity*=1-.6*gm;if(TR.f1){sun.intensity*=1-.6*rainK;hemi.intensity*=1-.3*rainK;scene.fog.color.multiplyScalar(1-.35*rainK);scene.fog.near=160-120*rainK;scene.fog.far=700-440*rainK}{const tf=inLobby?(garage?42:50):cam.fov;if(Math.abs(cam.fov-tf)>.01){cam.fov+=(tf-cam.fov)*Math.min(1,dt*8);cam.updateProjectionMatrix()}}
 const bkk=Math.max(gm,lk);bsz+=((curCar==='bus'?1:curCar==='limo'?.4:0)-bsz)*Math.min(1,dt*5);let monoPlayer=null;if(TR.f1){monoPlayer=monacoPose(s0,px);const ahead=monacoPose(s0+(running?25:21),px*.2);cam.position.copy(monoPlayer.p).addScaledVector(monoPlayer.t,running?-13:-11);cam.position.y+=running?4.8:4.2;cam.lookAt(ahead.p.x,ahead.p.y+1.3,ahead.p.z)}else{cam.position.set(L(px*.65,px,lk),L(6,L(3.6,2.4,gm),lk)+py*.6+bsz*bkk*2.6,L(14,L(10.5,8,gm),lk)+bsz*bkk*5.5);cam.lookAt(L(px*.45+off(35)*.5,px,lk),L(0,L(1,.75,gm),lk)+py*.3+bsz*bkk*1.6,L(-20,0,lk))}
-{const sk=running&&!paused?Math.max(nf,sf*.6):0;if(sk>.02){cam.position.x+=(Math.random()-.5)*sk*.16;cam.position.y+=(Math.random()-.5)*sk*.16}}
+{const sk=Math.max(nf,sf*.6);if(sk>.02){cam.position.x+=(Math.random()-.5)*sk*.16;cam.position.y+=(Math.random()-.5)*sk*.16}}
 if(shake>0){cam.position.x+=(Math.random()-.5)*shake*.08;cam.position.y+=(Math.random()-.5)*shake*.08;shake=Math.max(0,shake-dt*30)}
 sky.position.copy(cam.position);pitchS+=((running?(air?Math.max(-.5,Math.min(.5,pvy*.02)):(prevGh>.1?Math.atan(RH/RL):0)):0)+(running?(nitroActive?.035:0)-(brakeHeld?.04:0):0)-pitchS)*Math.min(1,dt*12);
 if(!running&&!dead){fly*=Math.max(0,1-dt*10);if(fly<.01)fly=0;if(!air&&Math.abs(py)>.001)py*=Math.max(0,1-dt*10)}
@@ -1493,7 +1531,7 @@ $('garBtn').onclick=()=>{sfx('click');setGarage(true)};$('garBack').onclick=()=>
 $('shopBtn').onclick=$('garShop').onclick=()=>{sfx('click');setGarage(true,true)};$('shopGar').onclick=()=>{sfx('click');setGarage(true)};$('shopBack').onclick=()=>{sfx('click');setGarage(false)};
 function ownUi(){document.querySelectorAll('[data-ct]').forEach(b=>{const t=b.dataset.ct,ok=owned.includes(t);b.disabled=!ok;b.textContent=(ok?'':'🔒 ')+CN[t]})}
 function shopUi(){$('shopCoins').textContent=coinTot;const bt=$('buyBtn'),p=PRICE[shopSel];
-document.querySelectorAll('[data-sc]').forEach(b=>{const t=b.dataset.sc;b.classList.toggle('on',t===shopSel);b.textContent=CN[t]+' · '+(owned.includes(t)?'✓':t==='ufo'?'🔒 код':PRICE[t]+' 🪙')});const lockU=shopSel==='ufo'&&!owned.includes('ufo'),ub=$('ufoLock');ub.style.display=lockU?'flex':'none';
+document.querySelectorAll('[data-sc]').forEach(b=>{const t=b.dataset.sc;b.classList.toggle('on',t===shopSel);b.textContent=CN[t]+' · '+(owned.includes(t)?'✓':(t==='ufo'||t==='nuke')?'🔒 код':PRICE[t]+' 🪙')});const lockU=(shopSel==='ufo'||shopSel==='nuke')&&!owned.includes(shopSel),ub=$('ufoLock');ub.style.display=lockU?'flex':'none';
 $('shopDesc').textContent=CD[shopSel]+' Руление ×'+HV[shopSel];
 if(lockU){bt.style.display='none'}
 else if(owned.includes(shopSel)){bt.style.display='';bt.textContent=shopBack===shopSel?'Выбрана ✓':'Выбрать';bt.disabled=shopBack===shopSel}
@@ -1530,6 +1568,7 @@ let ufoFails=0,ufoLockUntil=0,ufoBusy=false;
 async function ufoTry(){const msg=$('ufoMsg'),inp=$('ufoCode'),now=Date.now();
 if(ufoBusy)return;if(now<ufoLockUntil){msg.textContent='Подождите '+Math.ceil((ufoLockUntil-now)/1000)+' с';return}
 if(!inp.value.trim()){msg.textContent='Введите код';return}
+if(shopSel==='nuke'){if(nkHash(inp.value.trim().toUpperCase())===NUKE_H){inp.value='';owned.push('nuke');saveOwned();try{localStorage.setItem('race3d-nuke','1')}catch(e){}sfx('bonus');popup('☢️ Ядерная бомба открыта!');msg.textContent='';ownUi();shopBack='nuke';try{localStorage.setItem('race3d-car','nuke')}catch(e){}shopUi()}else{msg.textContent='Неверный код';sfx('click')}return}
 ufoBusy=true;msg.textContent='Проверяю…';
 try{if(!(window.crypto&&crypto.subtle))throw 0;const k=await ufoKey(inp.value);
 if(await ufoOk(k)){try{localStorage.setItem('race3d-ufo-key',k)}catch(e){}
@@ -1538,7 +1577,7 @@ else{ufoFails++;msg.textContent='Неверный код';sfx('click');if(ufoFai
 catch(e){msg.textContent='Нужен браузер с поддержкой https'}
 ufoBusy=false}
 $('ufoBtn').onclick=ufoTry;$('ufoCode').addEventListener('keydown',e=>{if(e.key==='Enter')ufoTry()});
-$('buyBtn').onclick=()=>{const t=shopSel;if(t==='ufo'&&!owned.includes('ufo'))return;
+$('buyBtn').onclick=()=>{const t=shopSel;if((t==='ufo'||t==='nuke')&&!owned.includes(t))return;
 if(!owned.includes(t)){const p=PRICE[t];if(coinTot<p){popup('Недостаточно монет');return}coinTot-=p;owned.push(t);saveOwned();try{localStorage.setItem('race3d-coins',coinTot)}catch(e){}coinUi();sfx('bonus');popup('Куплено: '+CN[t]+'!')}else sfx('click');
 shopBack=t;try{localStorage.setItem('race3d-car',t)}catch(e){}ownUi();shopUi()};
 ownUi();
@@ -1677,7 +1716,7 @@ if(nm!==mpName){mpName=nm;mpSend()}
 const h=$('nickHint');if(h){if(mpName!==mpNick){h.textContent='Ник занят, вы играете как «'+mpName+'»';h.hidden=false}else h.hidden=true}}
 function mpSend(){if(!net)return;
 const ws=running&&!paused&&!dead?v*(nitroActive?1.7:1)*bm*WS*(TR.f1?2:1):0,r2=n=>Math.round(n*100)/100;
-net.presence({n:mpName||mpNick,t:T0,m:myMsg,r:myRx,g:myGo,rid:curRid,st:myState(),tr:trk,ct:curCar,c1:pm1.color.getHexString(),c2:pm2.color.getHexString(),rc:/^#[0-9a-f]{6}$/i.test(rimSel)?rimSel:'',s:r2(s0),ws:r2(ws),x:r2(px),y:r2(py),vx:Math.round(vx*10)/10,sc:Math.floor(dist),lp:TR.f1&&running?lap:0,b:best}).catch(()=>{})}
+net.presence({n:mpName||mpNick,t:T0,m:myMsg,r:myRx,g:myGo,nk:myNk,rid:curRid,st:myState(),tr:trk,ct:curCar,c1:pm1.color.getHexString(),c2:pm2.color.getHexString(),rc:/^#[0-9a-f]{6}$/i.test(rimSel)?rimSel:'',s:r2(s0),ws:r2(ws),x:r2(px),y:r2(py),vx:Math.round(vx*10)/10,sc:Math.floor(dist),lp:TR.f1&&running?lap:0,b:best}).catch(()=>{})}
 function ghostDrop(k){const o=ghosts.get(k);if(!o)return;scene.remove(o.g);
 o.g.traverse(m=>{if(m.isMesh&&m.userData.own)m.material.dispose()});
 o.lab.material.map.dispose();o.lab.material.dispose();ghosts.delete(k)}
@@ -1730,7 +1769,7 @@ function mpTick(dt){if(!net)return;const t=performance.now();
 if(t-mpLast>(running&&!paused?50:1000)){mpLast=t;mpSend()}
 if(t-mpUi>250){mpUi=t;nickCheck();mpIn();placeUi();feedUi();mpList();orResUi()}}
 // ===== Онлайн+: чат, реакции, места, заезд вместе, таблица лучших =====
-let mySeq=0,myMsg=null,myRx=null,myGo=null,feed=[],wasDead=false,lbDb=null;
+let mySeq=0,myMsg=null,myRx=null,myGo=null,myNk=null,feed=[],wasDead=false,lbDb=null;
 const seenMsg=new Map(),feedEl=$('feed'),rxEl=$('rx'),invEl=$('inv'),cdEl=$('cdn'),chatEl=$('chat'),invGo=$('invGo'),plcEl=$('plc'),lbEl=$('lbTop');
 const cleanMsg=x=>String(x==null?'':x).replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,60);
 function feedAdd(n,x){feed.push({n,x,t:Date.now()});if(feed.length>5)feed.shift();feedUi()}
@@ -1744,6 +1783,7 @@ let invTr=0;invEl.addEventListener('click',()=>raceTogether(invTr,invRid));
 function mpIn(){if(!net)return;
 for(const p of net.peers()){if(p.kind!=='viewer'||p.sameTab||p.isMe)continue;const q=p.presence;if(!q)continue;const nm=cleanName(q.n),o=seenMsg.get(p.peer)||{};
 for(const k of['m','r']){const m=q[k];if(m&&m.i!==o[k]){o[k]=m.i;feedAdd(nm,cleanMsg(m.x))}}
+const nk=q.nk;if(nk&&nk.i!==o.nk){o.nk=nk.i;if(Date.now()-(+nk.t||0)<12000)nukeHit(nm)}
 const g=q.g;if(g&&g.i!==o.g){o.g=g.i;if(!lobbyEl.hidden&&!garage&&!running&&(g.tr|0)!==4){invTr=(g.tr|0)%7;invRid=g.i;invEl.textContent='🏁 '+nm+' зовёт в заезд — присоединиться';invEl.hidden=false;setTimeout(()=>{invEl.hidden=true},6000)}}
 seenMsg.set(p.peer,o)}
 wasDead=dead}
@@ -1890,10 +1930,9 @@ function rkFind(){if(rkBusy||rkM||running||dead)return;rkBusy=true;const my=++rk
 const vs=$('vs'),cancel=mkEl('button','big','Отмена');let timers=[];const later=(f,ms)=>timers.push(setTimeout(()=>{if(rkSeq===my)f()},ms));
 cancel.onclick=()=>{rkSeq++;timers.forEach(clearTimeout);vs.hidden=true;rkBusy=false;sfx('click')};
 vs.replaceChildren(mkEl('div','vsT','⚔️ Ранговый бой'),mkEl('div','vsS','Поиск соперника…'),mkEl('div','',(TRL[trk]||'')+' · Финиш: '+RK_LEN+' м'),mkEl('div','','Ваше Эло: '+elo+' · '+rankName(eRank(elo))),cancel);vs.hidden=false;
-const found=o=>{rkOpp=o;const card=(n,e)=>{const c=mkEl('div','vsC'),b=mkEl('span','vsB',rankName(eRank(e)));b.style.background=LC[eRank(e)/3|0];c.append(mkEl('b','',n),b,mkEl('span','','Эло '+e));return c};
-const num=mkEl('div','vsN','');vs.replaceChildren(mkEl('div','vsT','⚔️ Ранговый бой'),(()=>{const r=mkEl('div','vsRow');r.append(card(mpNick||'Вы',elo),mkEl('div','vsV','VS'),card(o.n,o.e));return r})(),mkEl('div','',(TRL[trk]||'')+' · Финиш: '+RK_LEN+' м'+(o.pvp?' · 👤 Живой игрок':'')),num,cancel);sfx('bonus');
-let n=3;const tick=()=>{if(n>0){num.textContent=n;sfx('click');n--;later(tick,800)}else{num.textContent='ЕДЕМ!';later(rkLaunch,500)}};later(()=>{tick()},1700)};
-const stopS=rkSearch(()=>rkSeq===my,res=>{if(rkSeq!==my)return;if(res&&res.role==='b'&&res.tr!=null&&res.tr!==trk&&(res.tr<=3||res.tr===6))setTrack(res.tr);found(res||rkPickOpp())});const c0=cancel.onclick;cancel.onclick=()=>{stopS();c0()}}
+later(()=>{rkOpp=rkPickOpp();const o=rkOpp,card=(n,e)=>{const c=mkEl('div','vsC'),b=mkEl('span','vsB',rankName(eRank(e)));b.style.background=LC[eRank(e)/3|0];c.append(mkEl('b','',n),b,mkEl('span','','Эло '+e));return c};
+const num=mkEl('div','vsN','');vs.replaceChildren(mkEl('div','vsT','⚔️ Ранговый бой'),(()=>{const r=mkEl('div','vsRow');r.append(card(mpNick||'Вы',elo),mkEl('div','vsV','VS'),card(o.n,o.e));return r})(),mkEl('div','',(TRL[trk]||'')+' · Финиш: '+RK_LEN+' м'),num,cancel);sfx('bonus');
+let n=3;const tick=()=>{if(n>0){num.textContent=n;sfx('click');n--;later(tick,800)}else{num.textContent='ЕДЕМ!';later(rkLaunch,500)}};later(()=>{tick()},1700)},1200+Math.random()*1300)}
 function rkLaunch(){const vs=$('vs');vs.hidden=true;rkBusy=false;rkGo=true;rkPrevDiff=diff;diff=2;start()}
 // start() теперь учитывает ранговый режим: из лобби ведёт в подбор соперника, а сам заезд запускает start0()
 function start(){monoCarFix();if(TR.f1&&monoFull()){popup('🇲🇨 На Монако уже 10 гонщиков — подождите, пока кто-то финиширует');return}if(rkOn&&!omode&&!rkGo){rkFind();return}const r=rkOn&&rkGo;rkGo=false;start0();if(r)rkBegin()}
@@ -1906,23 +1945,23 @@ const b=new THREE.Mesh(new THREE.PlaneGeometry(15,3.75),new THREE.MeshBasicMater
 const s=new THREE.Mesh(new THREE.PlaneGeometry(12,1.5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:strip,transparent:true,opacity:.92}));s.position.y=.05;
 for(const k of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.5,7.5,.5),new THREE.MeshStandardMaterial({color:'#e8e8e8',roughness:.5}));p.position.set(k*7.3,3.75,0);g.add(p)}
 g.add(b,s);g.visible=false;scene.add(g);return g}
-function rkClean(){rkNetStop();if(rkM){rkM=false;diff=rkPrevDiff;wrapEl.classList.remove('rk');$('rkh').hidden=true}
+function rkClean(){if(rkM){rkM=false;diff=rkPrevDiff;wrapEl.classList.remove('rk');$('rkh').hidden=true}
 if(rkGh){scene.remove(rkGh.g);rkGh.g.traverse(m=>{if(m.isMesh&&m.userData.own)m.material.dispose()});rkGh.lab.material.map.dispose();rkGh.lab.material.dispose();rkGh=null}
 if(rkGate)rkGate.visible=false}
-function rkBegin(){const o=rkOpp;rkM=true;rkDone=false;rkT=0;rkGap=0;rkGateGap=RK_LEN*WPD;o.lane=o.pvp?1:botLaneAt(o.plan,0);rkGhX=lx(o.lane);
+function rkBegin(){const o=rkOpp;rkM=true;rkDone=false;rkT=0;rkGap=0;rkGateGap=RK_LEN*WPD;o.lane=botLaneAt(o.plan,0);rkGhX=lx(o.lane);
 rkGh=ghostMake({ct:o.ct,c1:o.c1,c2:o.c2},o.n+' · '+o.e);scene.add(rkGh.g);rkGh.g.position.set(rkGhX,0,0);
 rkGate=rkGate||rkMakeGate();rkGate.visible=false;
 const my=mpName||mpNick||'Вы',ri=eRank(elo);$('rkYou').textContent=my+' · '+elo;$('rkFoe').textContent=o.n+' · '+o.e;$('rkBy').style.background=LC[ri/3|0];$('rkBy').style.width='0';$('rkBf').style.width='0';
-wrapEl.classList.add('rk');$('rkh').hidden=false;if(o.pvp)rkNetStart(o);rkHud();
+wrapEl.classList.add('rk');$('rkh').hidden=false;rkHud();
 try{localStorage.setItem('race3d-rk-pend',JSON.stringify({o:o.e}))}catch(e){}}
-function rkHud(){const o=rkOpp,pl=o.plan,bd=o.pvp?rkOd():botAt(pl,rkT),m=Math.floor(rkT/60),s=Math.floor(rkT%60);
+function rkHud(){const o=rkOpp,pl=o.plan,bd=botAt(pl,rkT),m=Math.floor(rkT/60),s=Math.floor(rkT%60);
 $('rkBy').style.width=Math.min(100,dist/RK_LEN*100)+'%';$('rkBf').style.width=Math.min(100,bd/RK_LEN*100)+'%';
-$('rkInfo').textContent=o.cr?'💥 Соперник разбился на '+Math.floor(o.pvp?o.s.d:pl.d)+' м — проедьте дальше!':'⏱ '+m+':'+String(s).padStart(2,'0')+' · до финиша '+Math.max(0,Math.ceil(RK_LEN-dist))+' м'}
+$('rkInfo').textContent=o.cr?'💥 Соперник разбился на '+Math.floor(pl.d)+' м — проедьте дальше!':'⏱ '+m+':'+String(s).padStart(2,'0')+' · до финиша '+Math.max(0,Math.ceil(RK_LEN-dist))+' м'}
 function rkBotCrash(){const o=rkOpp,g=rkGh.g;for(let i=0;i<22;i++){const m=new THREE.Mesh(G.d,mat('#'+(i%3?o.c1:o.c2)));m.position.set(g.position.x,1,g.position.z);
 m.userData.v=new THREE.Vector3((Math.random()-.5)*14,3+Math.random()*8,(Math.random()-.5)*14-3);m.userData.rk=1;scene.add(m);debris.push(m)}
 g.visible=false;sfx('crash');popup('💥 Соперник разбился!')}
 // Каждый кадр заезда: положение соперника, финишные ворота, проверка условий победы/поражения
-function rkTick(dt,wv){if(!rkM||rkDone)return;if(rkOpp.pvp)return rkTickPvp(dt,wv);const o=rkOpp,pl=o.plan,base=botAt(pl,rkT),trail=Math.max(0,dist-base-35),pace=1+Math.min(.13,trail*.0012)*(.7+.3*o.q),prev=base;rkT+=dt*pace;
+function rkTick(dt,wv){if(!rkM||rkDone)return;const o=rkOpp,pl=o.plan,base=botAt(pl,rkT),trail=Math.max(0,dist-base-35),pace=1+Math.min(.13,trail*.0012)*(.7+.3*o.q),prev=base;rkT+=dt*pace;
 const bd=botAt(pl,rkT);
 if(!TR.f1)for(const m of debris)if(m.userData.rk)m.position.z+=wv*dt;
 if(!o.fin&&!o.cr&&rkT>=pl.T){if(pl.crash){o.cr=true;rkBotCrash()}else o.fin=true}
@@ -1941,7 +1980,7 @@ rkHud()}
 function rkFinish(S,why){running=false;dead=true;nitroHeld=false;nitroActive=false;brakeHeld=false;steerL=steerR=false;vx=0;py=pvy=0;air=false;prevGh=0;player.position.x=px;player.rotation.set(0,0,0);
 shake=0;sfx(S?'bonus':'brake');rkConclude(S,why)}
 // Игрок разбился, остановился или вышел из боя: побеждает тот, кто проехал дальше (план соперника известен заранее)
-function rkOver(why){if(rkOpp&&rkOpp.pvp)return rkOverPvp(why);const stop=why==='stop'||why==='quit';running=false;dead=true;nitroHeld=false;nitroActive=false;brakeHeld=false;steerL=steerR=false;vx=0;py=pvy=0;air=false;prevGh=0;player.position.x=px;player.rotation.set(0,0,0);
+function rkOver(why){const stop=why==='stop'||why==='quit';running=false;dead=true;nitroHeld=false;nitroActive=false;brakeHeld=false;steerL=steerR=false;vx=0;py=pvy=0;air=false;prevGh=0;player.position.x=px;player.rotation.set(0,0,0);
 if(stop){shake=0;sfx('brake')}else{shake=14;sfx('crash');boom()}
 const pl=rkOpp.plan,bd=pl.crash?pl.d:RK_LEN,my=Math.floor(dist),what=pl.crash?'разбился бы на '+Math.floor(bd)+' м':'доехал бы до финиша';
 const pre=why==='quit'?'Выход из боя':(stop?'Остановка':'Авария')+' на '+my+' м';
@@ -1957,75 +1996,6 @@ setTimeout(()=>{if(dead&&rkM)showLobby(deadTitle+'  '+troInfo);eloUi();questUi()
 // Незавершённый бой (закрыли вкладку посреди заезда) засчитывается как поражение
 try{const p=JSON.parse(localStorage.getItem('race3d-rk-pend')||'null');if(p&&p.o>0){localStorage.removeItem('race3d-rk-pend');eloCalc(+p.o,0);setTimeout(()=>{popup('Незавершённый бой засчитан как поражение');eloUi()},900)}}catch(e){}
 eloUi();
-
-
-// ===== Ранговый бой с живым игроком: подбор через Firebase (rk/q), состояние заезда через rk/m/<id>/s/<pid> =====
-// Если за 7 секунд подходящего игрока (Эло ±120, окно растёт) нет, соперником становится бот.
-const rkJ=(p,m,b)=>fetch(FB+'/rk/'+p+'.json',{method:m||'GET',body:b==null?undefined:JSON.stringify(b)}).then(r=>r.json()).catch(()=>null);
-let rkES=null,rkWait=0,rkSd=0;
-function rkSearch(alive,done){
- if(!FB){const t=setTimeout(()=>done(null),1500+Math.random()*1500);return()=>clearTimeout(t)}
- const t0=Date.now(),seen=new Map(),q='q/'+myPid;let stopped=false,att=false,busy=false,tm=0,hb=0;
- const cv={ct:curCar,c1:pm1.color.getHexString(),c2:pm2.color.getHexString()};
- const quit=()=>{stopped=true;clearInterval(tm);clearInterval(hb)};
- const fin=o=>{if(stopped)return;quit();rkJ(q,'DELETE');done(o)};
- const stop=()=>{if(stopped)return;quit();rkJ(q,'DELETE')};
- const info=x=>({pvp:1,pid:x.pid,n:cleanName(x.n),e:+x.e||1000,q:Math.max(0,Math.min(1,((+x.e||1000)-900)/2100)),ct:BT[x.ct]&&x.ct!=='taxi'?x.ct:'sedan',c1:hex6.test(x.c1)?x.c1:'d6452d',c2:hex6.test(x.c2)?x.c2:'8f1f1a',fin:false,cr:false,lane:1,tr:x.tr});
- rkJ(q,'PUT',Object.assign({n:cleanName(mpNick),e:elo,t:t0,u:t0},cv));
- hb=setInterval(()=>{if(!stopped)rkJ(q,'PATCH',{u:Date.now()})},2000);
- const poll=async()=>{if(stopped||busy||att)return;busy=true;const all=await rkJ('q');busy=false;if(stopped)return;if(!alive()){stop();return}
-  const now=Date.now();if(all)for(const k in all){const x=all[k];if(x&&typeof x==='object'){const o=seen.get(k);if(!o||o.u!==x.u)seen.set(k,{u:x.u,at:now})}}
-  const me=all&&all[myPid];
-  if(me&&me.mid){att=true;const mid=me.mid,m=await rkJ('m/'+mid);if(stopped)return;
-   if(!m||m.b!==myPid){rkJ(q+'/mid','DELETE');att=false;return}
-   await rkJ('m/'+mid+'/ok','PUT',myPid);fin(Object.assign(info({pid:m.a,n:m.an,e:m.ae,ct:m.act,c1:m.ac1,c2:m.ac2,tr:m.tr}),{mid,role:'b'}));return}
-  if(now-t0>7000){fin(null);return}
-  const w=120+Math.floor((now-t0)/1000)*45;let best=null;
-  for(const k in all||{}){if(k===myPid)continue;const x=all[k];if(!x||typeof x!=='object'||x.mid||typeof x.e!=='number'||typeof x.t!=='number'||!(x.t>t0||(x.t===t0&&k>myPid)))continue;
-   const o=seen.get(k);if(!o||now-o.at>6000)continue;const df=Math.abs(x.e-elo);if(df<=w&&(!best||df<best.df))best={k,x,df}}
-  if(!best)return;
-  att=true;const mid=myPid+'_'+now.toString(36);
-  await rkJ('m/'+mid,'PUT',{a:myPid,b:best.k,an:cleanName(mpNick),ae:elo,act:cv.ct,ac1:cv.c1,ac2:cv.c2,tr:trk});
-  await rkJ('q/'+best.k+'/mid','PUT',mid);
-  for(let i=0;i<10&&!stopped;i++){await new Promise(r=>setTimeout(r,400));const ok=await rkJ('m/'+mid+'/ok');
-   if(ok===best.k){fin(Object.assign(info(Object.assign({pid:best.k},best.x)),{mid,role:'a'}));return}}
-  if(!stopped){rkJ('m/'+mid,'DELETE');rkJ('q/'+best.k+'/mid','DELETE');att=false}};
- tm=setInterval(poll,1100);poll();return stop}
-function rkNetStart(o){o.s={d:0,x:lx(1),f:0,at:0,v:0,seen:Date.now()};o.mf=0;rkSd=0;if(rkES)rkES.close();
- const ap=d=>{const s=o.s,now=Date.now();if(d.d!=null){const nd=Math.max(0,Math.min(5000,+d.d||0));if(s.at&&now-s.at>40&&nd>=s.d){const v=Math.min(60,(nd-s.d)/((now-s.at)/1000));s.v=s.v?s.v*.5+v*.5:v}s.d=nd;s.at=now}
-  if(d.x!=null)s.x=Math.max(-20,Math.min(20,+d.x||0));if(d.f!=null)s.f=+d.f|0;s.seen=now};
- rkES=new EventSource(FB+'/rk/m/'+o.mid+'/s/'+o.pid+'.json');
- const h=e=>{try{const j=JSON.parse(e.data),d=j.data,p=j.path||'/';if(d==null)return;if(p==='/'){if(typeof d==='object')ap(d)}else ap({[p.slice(1)]:d})}catch(_){}};
- rkES.addEventListener('put',h);rkES.addEventListener('patch',h)}
-function rkNetStop(){if(rkWait){clearInterval(rkWait);rkWait=0;if(rkOpp&&rkOpp.pvp&&!rkDone){rkDone=true;eloCalc(rkOpp.e,0);try{localStorage.removeItem('race3d-rk-pend')}catch(e){}eloUi()}}
- if(rkES){rkES.close();rkES=null;const mid=rkOpp&&rkOpp.mid;if(mid)setTimeout(()=>rkJ('m/'+mid,'DELETE'),15000)}}
-function rkOd(){const s=rkOpp.s;return s.f?s.d:s.d+s.v*Math.min(1.2,(Date.now()-s.at)/1000)}
-function rkSend(force,f){const o=rkOpp;if(!o||!o.pvp||!FB)return;const now=Date.now();if(!force&&now-rkSd<200)return;rkSd=now;if(f)o.mf=f;
- fetch(FB+'/rk/m/'+o.mid+'/s/'+myPid+'.json',{method:'PUT',keepalive:!!force,body:JSON.stringify({d:Math.round(dist*10)/10,x:Math.round(px*100)/100,f:o.mf|0,u:now})}).catch(()=>{});
- if(f)setTimeout(()=>rkSend(true),600)}
-// Итог по состоянию соперника: null — бой продолжается; dead=true — вы уже разбились на md м
-function rkJudge(dead,md){const s=rkOpp.s,now=Date.now();
- if(s.f===1)return{S:0,why:'Соперник пришёл к финишу первым'};
- if(s.f===3)return{S:1,why:'Соперник вышел из боя'};
- if(s.f===2){if(dead)return md>s.d?{S:1,why:'соперник разбился на '+Math.floor(s.d)+' м'}:md<s.d?{S:0,why:'соперник проехал '+Math.floor(s.d)+' м'}:{S:.5,why:'ничья'};
-  if(md>s.d)return{S:1,why:'Вы проехали дальше разбившегося соперника'};return null}
- if(now-s.seen>10000)return{S:1,why:'Соперник отключился'};
- if(dead&&rkOd()>md)return{S:0,why:'соперник уже проехал дальше'};return null}
-function rkTickPvp(dt,wv){const o=rkOpp,s=o.s;rkT+=dt;if(!TR.f1)for(const m of debris)if(m.userData.rk)m.position.z+=wv*dt;
- if(s.f===2&&!o.cr){o.cr=true;rkBotCrash()}
- rkSend(false);const r=rkJudge(false,dist);if(r)return rkFinish(r.S,r.why);
- if(dist>=RK_LEN){rkSend(true,1);return rkFinish(1,'Вы пересекли финиш первым!')}
- const od=rkOd(),gap=(od-dist)*WPD;rkGap+=(gap-rkGap)*(1-Math.exp(-dt*4));const tx=s.x;rkGhX+=(tx-rkGhX)*(1-Math.exp(-dt*6));
- const g=rkGh.g;g.visible=!o.cr&&rkGap>-12&&rkGap<150;if(TR.f1){const mp=monacoPose(s0+rkGap,rkGhX);g.position.copy(mp.p);g.rotation.y=mp.yaw}else{g.position.set(rkGhX,0,-rkGap);g.rotation.y=-(tx-rkGhX)*.06}
- {const ws=Math.min(s.v*40*WS*.45,34);for(const q of g.userData.w)q.sp.rotation.x-=ws*dt}
- const gg=(RK_LEN-dist)*WPD;rkGateGap+=(gg-rkGateGap)*(1-Math.exp(-dt*6));rkGate.visible=rkGateGap<170&&rkGateGap>-10;if(TR.f1){const gp=monacoPose(s0+rkGateGap);rkGate.position.copy(gp.p);rkGate.rotation.y=gp.yaw}else rkGate.position.z=-rkGateGap;
- rkHud()}
-function rkOverPvp(why){const stop=why==='stop'||why==='quit';running=false;dead=true;nitroHeld=false;nitroActive=false;brakeHeld=false;steerL=steerR=false;vx=0;py=pvy=0;air=false;prevGh=0;player.position.x=px;player.rotation.set(0,0,0);
- if(stop){shake=0;sfx('brake')}else{shake=14;sfx('crash');boom()}
- if(why==='quit'){rkSend(true,3);return rkConclude(0,'Выход из боя')}
- const md=Math.floor(dist),pre=(stop?'Остановка':'Авария')+' на '+md+' м';rkSend(true,2);$('rkInfo').textContent=pre+' · ждём соперника…';
- rkWait=setInterval(()=>{const r=rkJudge(true,md);if(r){clearInterval(rkWait);rkWait=0;rkConclude(r.S,pre+', '+r.why)}},300)}
-addEventListener('pagehide',()=>{try{if(rkOpp&&rkOpp.pvp&&rkM&&!rkDone)rkSend(true,3);if(FB)fetch(FB+'/rk/q/'+myPid+'.json',{method:'DELETE',keepalive:true}).catch(()=>{})}catch(e){}});
 
 // ===== Геймпад (Xbox и другие контроллеры) =====
 // Руль: левый стик или крестовина. Нитро: RT или A. Тормоз: LT или B. Пауза: Start. Y: полный экран.
@@ -2128,6 +2098,27 @@ requestAnimationFrame(loop)})(0);
 if(matchMedia('(pointer:coarse)').matches){document.body.classList.add('touch','autoT');pfs(true);
 let fsTry=0;addEventListener('pointerdown',()=>{if(fsTry++||document.fullscreenElement||!wrapEl.requestFullscreen)return;wrapEl.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})},{once:false});
 for(const b of document.querySelectorAll('#tc button'))b.addEventListener('pointerdown',()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}})}
+
+// ===== Ядерная бомба: код BANILOX, взрыв при аварии убивает всех настоящих игроков в комнате =====
+const NUKE_H=1363672778982950;
+function nkHash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+try{if(localStorage.getItem('race3d-nuke')==='1'&&!owned.includes('nuke')){owned.push('nuke');saveOwned();ownUi()}}catch(e){}
+function nukeSnd(){try{if(!audioCtx||!soundOn)return;const c=audioCtx,n=c.sampleRate*3,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const src=c.createBufferSource();src.buffer=b;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(1800,c.currentTime);f.frequency.exponentialRampToValueAtTime(60,c.currentTime+2.8);const g=c.createGain();g.gain.value=1.4;src.connect(f);f.connect(g);g.connect(masterGain||c.destination);src.start()}catch(e){}}
+function nukeScene(self,who){
+  const d=document.createElement('div');d.className='nukeFx';
+  d.innerHTML='<i class="nf"></i><i class="nm"><b class="nc"></b><b class="ns"></b></i><div class="nt"></div>';
+  const t=d.querySelector('.nt');t.textContent='☢️ ЯДЕРНЫЙ ВЗРЫВ';
+  const sm=document.createElement('small');sm.textContent=self?'Вы взорвали бомбу — выживших нет':who+' взорвал ядерную бомбу — выживших нет';t.appendChild(sm);
+  wrapEl.appendChild(d);setTimeout(()=>d.remove(),4500);
+  shake=36;try{sfx('crash')}catch(e){}nukeSnd();
+  for(const e of enemies)scene.remove(e.m);enemies=[];
+  const fb=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+  fb.position.set(px,1.5,self?0:-10);scene.add(fb);const t0=performance.now();
+  (function tick(){const k=(performance.now()-t0)/1800;if(k>=1){scene.remove(fb);fb.geometry.dispose();fb.material.dispose();return}fb.scale.setScalar(1+k*30);fb.material.opacity=.9*(1-k);requestAnimationFrame(tick)})()}
+function nukeBlast(){nukeScene(true);
+  if(net&&!rkOn){const o={i:(++mySeq)+'-'+T0,t:Date.now()};myNk=o;mpSend();setTimeout(()=>{if(myNk===o){myNk=null;mpSend()}},9000)}}
+function nukeHit(nm){nukeScene(false,nm);
+  if(running&&!dead&&!rkM&&!rkOn)setTimeout(()=>{if(running&&!dead&&!rkM)over('nuke')},1100)}
 layout();
 if(urlRoom){setMode(true);document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode==='online'))}
 </script>
@@ -2141,6 +2132,11 @@ new MutationObserver(function(){if(lb.hidden)setMenu(false)}).observe(lb,{attrib
 var w=document.querySelector('.wrap'),hb=document.getElementById('hudBar');if(w&&hb)w.appendChild(hb);var q=document.getElementById('quests');if(q)lb.appendChild(q);
 setMenu(false);
 })();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
 </script>
 
 </body>
