@@ -265,7 +265,8 @@ body.touch .wrap.pfs #nick,body.touch .wrap.pfs #chat{font-size:16px}
 #vs button{background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
 @media (max-height:520px){.wrap.pfs #eloNx,.wrap.pfs #eloSt,.wrap.pfs .rimt{display:none}}
 /* Онлайн-таблица рейтинга закреплена в углу игрового окна */
-#lobby.onl #lbTop{position:absolute;top:calc(var(--u)*1.2);right:calc(var(--u)*1.2);z-index:5;box-sizing:border-box;width:min(36%,calc(var(--u)*32));max-width:36%;max-height:50%;overflow:auto;overscroll-behavior:contain;pointer-events:auto;font-size:max(8px,calc(var(--u)*1.05));line-height:1.25;padding:max(4px,calc(var(--u)*.65)) max(7px,calc(var(--u)*.9));border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.68)}
+#lobby.onl #lbTop{position:absolute;top:calc(var(--u)*1.2);left:max(calc(var(--u)*1.2),env(safe-area-inset-left,0px));z-index:5;box-sizing:border-box;width:min(36%,calc(var(--u)*32));max-width:36%;max-height:50%;overflow:auto;overscroll-behavior:contain;pointer-events:auto;font-size:max(8px,calc(var(--u)*1.05));line-height:1.25;padding:max(4px,calc(var(--u)*.65)) max(7px,calc(var(--u)*.9));border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.68)}
+body:not(.autoT) .wrap.pfs #lobby.onl #lbTop{top:calc(max(52px,calc(var(--u)*7)) + calc(var(--u)*2.4))}
 #lobby.onl #lbTop b{display:block;text-align:center;margin-bottom:3px}
 #lobby.onl #lbTop div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body>.row #pause,body>.row #fs,body>.row #sound,body>.row #qbtn,body>.row #fpsbtn,body>.pad{display:none!important}
@@ -1335,12 +1336,13 @@ function updateNitroUI(){
   el.style.color=nitroActive?'#e58b18':'';
 }
 const blkM=new THREE.MeshBasicMaterial({color:'#ffa31a'}),blkG=new THREE.BoxGeometry(.24,.16,.16);
+const ENEMY_LANE_CHANGE=false; // true = машины снова будут перестраиваться
 function enemyAI(e,dt){
 if(e.fl==null)e.fl=e.lane;
 if(e.bk>0){e.bk-=dt;if(e.bs)e.bs.visible=e.bk>0}
 else if(e.z<-45&&e.z>-(TR.f1?170:80)&&Math.random()<dt*.12){e.bk=.8;if(!e.bs){e.bs=new THREE.Group();for(const sd of[-1,1]){const q=new THREE.Sprite(glowM);q.scale.set(2.4,2.4,1);q.position.set(sd*.6,.8,2.4);e.bs.add(q)}e.m.add(e.bs)}e.bs.visible=true}
 if(e.tl==null){
-if(e.z<-35){e.cdT=(e.cdT==null?.1+Math.random()*1:e.cdT)-dt;
+if(ENEMY_LANE_CHANGE&&e.z<-35){e.cdT=(e.cdT==null?.1+Math.random()*1:e.cdT)-dt;
 if(e.cdT<=0){e.cdT=3+Math.random()*5;const t=e.lane+(Math.random()<.5?-1:1);
 if(t>=0&&t<NL&&!enemies.some(o=>o!==e&&(o.lane===t||o.tl===t)&&Math.abs(o.z-e.z)<20)){e.tl=t;e.sig=.6;if(!e.bl){e.bl=new THREE.Group();for(const zz of[-2,2]){const m=new THREE.Mesh(blkG,blkM);m.position.set(0,.85,zz);e.bl.add(m)}e.m.add(e.bl)}e.bl.position.x=(t>e.lane?1:-1)*.92;e.bl.visible=true}}}
 }else{
