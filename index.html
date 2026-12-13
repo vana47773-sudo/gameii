@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Гонки 3D</title>
-<meta name="claude:search" content="Трёхмерные аркадные гонки в браузере. Выбираешь машину в гараже, едешь по трассам (лес, пустыня, зима, город, Монако), собираешь монеты, используешь нитро и покупаешь новые машины. Есть ранговый бой с ботом. Похоже на Traffic Racer.">
+<meta name="claude:search" content="Трёхмерные аркадные гонки в браузере. Выбираешь машину в гараже, едешь по трассам (лес, пустыня, зима, город, Монако), собираешь монеты, используешь нитро и покупаешь новые машины. Есть ранговый бой с реальными игроками (подбор по Эло) или с ботом, если никто не ищет бой. Похоже на Traffic Racer.">
 <meta name="description" content="Трёхмерные аркадные гонки: онлайн, рейтинг, гараж, магазин машин, неон и несколько трасс">
 <style>
 :root{--bg:#f2f5ef;--panel:#e3eadc;--ink:#1d2a1f;--snake:#d6452d;--head:#8f1f1a;--grid:#8fc27a;--road:#4a5056;--line:#f1f1e6;--sky:#bfe3f5;
@@ -1423,7 +1423,7 @@ if(inLobby&&garage){if(!dragging){carRot+=(spin+.7)*dt;spin*=Math.pow(.02,dt)}}
 else{spin=0;carRot=Math.atan2(Math.sin(carRot),Math.cos(carRot));carRot*=1-Math.min(1,dt*8)}
 gm+=((garage?1:0)-gm)*Math.min(1,dt*6);sun.intensity*=1-.85*gm;hemi.intensity*=1-.6*gm;if(TR.f1){sun.intensity*=1-.6*rainK;hemi.intensity*=1-.3*rainK;scene.fog.color.multiplyScalar(1-.35*rainK);scene.fog.near=160-120*rainK;scene.fog.far=700-440*rainK}{const tf=inLobby?(garage?42:50):cam.fov;if(Math.abs(cam.fov-tf)>.01){cam.fov+=(tf-cam.fov)*Math.min(1,dt*8);cam.updateProjectionMatrix()}}
 const bkk=Math.max(gm,lk);bsz+=((curCar==='bus'?1:curCar==='limo'?.4:0)-bsz)*Math.min(1,dt*5);let monoPlayer=null;if(TR.f1){monoPlayer=monacoPose(s0,px);const ahead=monacoPose(s0+(running?25:21),px*.2);cam.position.copy(monoPlayer.p).addScaledVector(monoPlayer.t,running?-13:-11);cam.position.y+=running?4.8:4.2;cam.lookAt(ahead.p.x,ahead.p.y+1.3,ahead.p.z)}else{cam.position.set(L(px*.65,px,lk),L(6,L(3.6,2.4,gm),lk)+py*.6+bsz*bkk*2.6,L(14,L(10.5,8,gm),lk)+bsz*bkk*5.5);cam.lookAt(L(px*.45+off(35)*.5,px,lk),L(0,L(1,.75,gm),lk)+py*.3+bsz*bkk*1.6,L(-20,0,lk))}
-{const sk=Math.max(nf,sf*.6);if(sk>.02){cam.position.x+=(Math.random()-.5)*sk*.16;cam.position.y+=(Math.random()-.5)*sk*.16}}
+{const sk=running&&!paused?Math.max(nf,sf*.6):0;if(sk>.02){cam.position.x+=(Math.random()-.5)*sk*.16;cam.position.y+=(Math.random()-.5)*sk*.16}}
 if(shake>0){cam.position.x+=(Math.random()-.5)*shake*.08;cam.position.y+=(Math.random()-.5)*shake*.08;shake=Math.max(0,shake-dt*30)}
 sky.position.copy(cam.position);pitchS+=((running?(air?Math.max(-.5,Math.min(.5,pvy*.02)):(prevGh>.1?Math.atan(RH/RL):0)):0)+(running?(nitroActive?.035:0)-(brakeHeld?.04:0):0)-pitchS)*Math.min(1,dt*12);
 if(!running&&!dead){fly*=Math.max(0,1-dt*10);if(fly<.01)fly=0;if(!air&&Math.abs(py)>.001)py*=Math.max(0,1-dt*10)}
@@ -1890,9 +1890,10 @@ function rkFind(){if(rkBusy||rkM||running||dead)return;rkBusy=true;const my=++rk
 const vs=$('vs'),cancel=mkEl('button','big','Отмена');let timers=[];const later=(f,ms)=>timers.push(setTimeout(()=>{if(rkSeq===my)f()},ms));
 cancel.onclick=()=>{rkSeq++;timers.forEach(clearTimeout);vs.hidden=true;rkBusy=false;sfx('click')};
 vs.replaceChildren(mkEl('div','vsT','⚔️ Ранговый бой'),mkEl('div','vsS','Поиск соперника…'),mkEl('div','',(TRL[trk]||'')+' · Финиш: '+RK_LEN+' м'),mkEl('div','','Ваше Эло: '+elo+' · '+rankName(eRank(elo))),cancel);vs.hidden=false;
-later(()=>{rkOpp=rkPickOpp();const o=rkOpp,card=(n,e)=>{const c=mkEl('div','vsC'),b=mkEl('span','vsB',rankName(eRank(e)));b.style.background=LC[eRank(e)/3|0];c.append(mkEl('b','',n),b,mkEl('span','','Эло '+e));return c};
-const num=mkEl('div','vsN','');vs.replaceChildren(mkEl('div','vsT','⚔️ Ранговый бой'),(()=>{const r=mkEl('div','vsRow');r.append(card(mpNick||'Вы',elo),mkEl('div','vsV','VS'),card(o.n,o.e));return r})(),mkEl('div','',(TRL[trk]||'')+' · Финиш: '+RK_LEN+' м'),num,cancel);sfx('bonus');
-let n=3;const tick=()=>{if(n>0){num.textContent=n;sfx('click');n--;later(tick,800)}else{num.textContent='ЕДЕМ!';later(rkLaunch,500)}};later(()=>{tick()},1700)},1200+Math.random()*1300)}
+const found=o=>{rkOpp=o;const card=(n,e)=>{const c=mkEl('div','vsC'),b=mkEl('span','vsB',rankName(eRank(e)));b.style.background=LC[eRank(e)/3|0];c.append(mkEl('b','',n),b,mkEl('span','','Эло '+e));return c};
+const num=mkEl('div','vsN','');vs.replaceChildren(mkEl('div','vsT','⚔️ Ранговый бой'),(()=>{const r=mkEl('div','vsRow');r.append(card(mpNick||'Вы',elo),mkEl('div','vsV','VS'),card(o.n,o.e));return r})(),mkEl('div','',(TRL[trk]||'')+' · Финиш: '+RK_LEN+' м'+(o.pvp?' · 👤 Живой игрок':'')),num,cancel);sfx('bonus');
+let n=3;const tick=()=>{if(n>0){num.textContent=n;sfx('click');n--;later(tick,800)}else{num.textContent='ЕДЕМ!';later(rkLaunch,500)}};later(()=>{tick()},1700)};
+const stopS=rkSearch(()=>rkSeq===my,res=>{if(rkSeq!==my)return;if(res&&res.role==='b'&&res.tr!=null&&res.tr!==trk&&(res.tr<=3||res.tr===6))setTrack(res.tr);found(res||rkPickOpp())});const c0=cancel.onclick;cancel.onclick=()=>{stopS();c0()}}
 function rkLaunch(){const vs=$('vs');vs.hidden=true;rkBusy=false;rkGo=true;rkPrevDiff=diff;diff=2;start()}
 // start() теперь учитывает ранговый режим: из лобби ведёт в подбор соперника, а сам заезд запускает start0()
 function start(){monoCarFix();if(TR.f1&&monoFull()){popup('🇲🇨 На Монако уже 10 гонщиков — подождите, пока кто-то финиширует');return}if(rkOn&&!omode&&!rkGo){rkFind();return}const r=rkOn&&rkGo;rkGo=false;start0();if(r)rkBegin()}
@@ -1905,23 +1906,23 @@ const b=new THREE.Mesh(new THREE.PlaneGeometry(15,3.75),new THREE.MeshBasicMater
 const s=new THREE.Mesh(new THREE.PlaneGeometry(12,1.5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:strip,transparent:true,opacity:.92}));s.position.y=.05;
 for(const k of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(.5,7.5,.5),new THREE.MeshStandardMaterial({color:'#e8e8e8',roughness:.5}));p.position.set(k*7.3,3.75,0);g.add(p)}
 g.add(b,s);g.visible=false;scene.add(g);return g}
-function rkClean(){if(rkM){rkM=false;diff=rkPrevDiff;wrapEl.classList.remove('rk');$('rkh').hidden=true}
+function rkClean(){rkNetStop();if(rkM){rkM=false;diff=rkPrevDiff;wrapEl.classList.remove('rk');$('rkh').hidden=true}
 if(rkGh){scene.remove(rkGh.g);rkGh.g.traverse(m=>{if(m.isMesh&&m.userData.own)m.material.dispose()});rkGh.lab.material.map.dispose();rkGh.lab.material.dispose();rkGh=null}
 if(rkGate)rkGate.visible=false}
-function rkBegin(){const o=rkOpp;rkM=true;rkDone=false;rkT=0;rkGap=0;rkGateGap=RK_LEN*WPD;o.lane=botLaneAt(o.plan,0);rkGhX=lx(o.lane);
+function rkBegin(){const o=rkOpp;rkM=true;rkDone=false;rkT=0;rkGap=0;rkGateGap=RK_LEN*WPD;o.lane=o.pvp?1:botLaneAt(o.plan,0);rkGhX=lx(o.lane);
 rkGh=ghostMake({ct:o.ct,c1:o.c1,c2:o.c2},o.n+' · '+o.e);scene.add(rkGh.g);rkGh.g.position.set(rkGhX,0,0);
 rkGate=rkGate||rkMakeGate();rkGate.visible=false;
 const my=mpName||mpNick||'Вы',ri=eRank(elo);$('rkYou').textContent=my+' · '+elo;$('rkFoe').textContent=o.n+' · '+o.e;$('rkBy').style.background=LC[ri/3|0];$('rkBy').style.width='0';$('rkBf').style.width='0';
-wrapEl.classList.add('rk');$('rkh').hidden=false;rkHud();
+wrapEl.classList.add('rk');$('rkh').hidden=false;if(o.pvp)rkNetStart(o);rkHud();
 try{localStorage.setItem('race3d-rk-pend',JSON.stringify({o:o.e}))}catch(e){}}
-function rkHud(){const o=rkOpp,pl=o.plan,bd=botAt(pl,rkT),m=Math.floor(rkT/60),s=Math.floor(rkT%60);
+function rkHud(){const o=rkOpp,pl=o.plan,bd=o.pvp?rkOd():botAt(pl,rkT),m=Math.floor(rkT/60),s=Math.floor(rkT%60);
 $('rkBy').style.width=Math.min(100,dist/RK_LEN*100)+'%';$('rkBf').style.width=Math.min(100,bd/RK_LEN*100)+'%';
-$('rkInfo').textContent=o.cr?'💥 Соперник разбился на '+Math.floor(pl.d)+' м — проедьте дальше!':'⏱ '+m+':'+String(s).padStart(2,'0')+' · до финиша '+Math.max(0,Math.ceil(RK_LEN-dist))+' м'}
+$('rkInfo').textContent=o.cr?'💥 Соперник разбился на '+Math.floor(o.pvp?o.s.d:pl.d)+' м — проедьте дальше!':'⏱ '+m+':'+String(s).padStart(2,'0')+' · до финиша '+Math.max(0,Math.ceil(RK_LEN-dist))+' м'}
 function rkBotCrash(){const o=rkOpp,g=rkGh.g;for(let i=0;i<22;i++){const m=new THREE.Mesh(G.d,mat('#'+(i%3?o.c1:o.c2)));m.position.set(g.position.x,1,g.position.z);
 m.userData.v=new THREE.Vector3((Math.random()-.5)*14,3+Math.random()*8,(Math.random()-.5)*14-3);m.userData.rk=1;scene.add(m);debris.push(m)}
 g.visible=false;sfx('crash');popup('💥 Соперник разбился!')}
 // Каждый кадр заезда: положение соперника, финишные ворота, проверка условий победы/поражения
-function rkTick(dt,wv){if(!rkM||rkDone)return;const o=rkOpp,pl=o.plan,base=botAt(pl,rkT),trail=Math.max(0,dist-base-35),pace=1+Math.min(.13,trail*.0012)*(.7+.3*o.q),prev=base;rkT+=dt*pace;
+function rkTick(dt,wv){if(!rkM||rkDone)return;if(rkOpp.pvp)return rkTickPvp(dt,wv);const o=rkOpp,pl=o.plan,base=botAt(pl,rkT),trail=Math.max(0,dist-base-35),pace=1+Math.min(.13,trail*.0012)*(.7+.3*o.q),prev=base;rkT+=dt*pace;
 const bd=botAt(pl,rkT);
 if(!TR.f1)for(const m of debris)if(m.userData.rk)m.position.z+=wv*dt;
 if(!o.fin&&!o.cr&&rkT>=pl.T){if(pl.crash){o.cr=true;rkBotCrash()}else o.fin=true}
@@ -1940,7 +1941,7 @@ rkHud()}
 function rkFinish(S,why){running=false;dead=true;nitroHeld=false;nitroActive=false;brakeHeld=false;steerL=steerR=false;vx=0;py=pvy=0;air=false;prevGh=0;player.position.x=px;player.rotation.set(0,0,0);
 shake=0;sfx(S?'bonus':'brake');rkConclude(S,why)}
 // Игрок разбился, остановился или вышел из боя: побеждает тот, кто проехал дальше (план соперника известен заранее)
-function rkOver(why){const stop=why==='stop'||why==='quit';running=false;dead=true;nitroHeld=false;nitroActive=false;brakeHeld=false;steerL=steerR=false;vx=0;py=pvy=0;air=false;prevGh=0;player.position.x=px;player.rotation.set(0,0,0);
+function rkOver(why){if(rkOpp&&rkOpp.pvp)return rkOverPvp(why);const stop=why==='stop'||why==='quit';running=false;dead=true;nitroHeld=false;nitroActive=false;brakeHeld=false;steerL=steerR=false;vx=0;py=pvy=0;air=false;prevGh=0;player.position.x=px;player.rotation.set(0,0,0);
 if(stop){shake=0;sfx('brake')}else{shake=14;sfx('crash');boom()}
 const pl=rkOpp.plan,bd=pl.crash?pl.d:RK_LEN,my=Math.floor(dist),what=pl.crash?'разбился бы на '+Math.floor(bd)+' м':'доехал бы до финиша';
 const pre=why==='quit'?'Выход из боя':(stop?'Остановка':'Авария')+' на '+my+' м';
@@ -1956,6 +1957,75 @@ setTimeout(()=>{if(dead&&rkM)showLobby(deadTitle+'  '+troInfo);eloUi();questUi()
 // Незавершённый бой (закрыли вкладку посреди заезда) засчитывается как поражение
 try{const p=JSON.parse(localStorage.getItem('race3d-rk-pend')||'null');if(p&&p.o>0){localStorage.removeItem('race3d-rk-pend');eloCalc(+p.o,0);setTimeout(()=>{popup('Незавершённый бой засчитан как поражение');eloUi()},900)}}catch(e){}
 eloUi();
+
+
+// ===== Ранговый бой с живым игроком: подбор через Firebase (rk/q), состояние заезда через rk/m/<id>/s/<pid> =====
+// Если за 7 секунд подходящего игрока (Эло ±120, окно растёт) нет, соперником становится бот.
+const rkJ=(p,m,b)=>fetch(FB+'/rk/'+p+'.json',{method:m||'GET',body:b==null?undefined:JSON.stringify(b)}).then(r=>r.json()).catch(()=>null);
+let rkES=null,rkWait=0,rkSd=0;
+function rkSearch(alive,done){
+ if(!FB){const t=setTimeout(()=>done(null),1500+Math.random()*1500);return()=>clearTimeout(t)}
+ const t0=Date.now(),seen=new Map(),q='q/'+myPid;let stopped=false,att=false,busy=false,tm=0,hb=0;
+ const cv={ct:curCar,c1:pm1.color.getHexString(),c2:pm2.color.getHexString()};
+ const quit=()=>{stopped=true;clearInterval(tm);clearInterval(hb)};
+ const fin=o=>{if(stopped)return;quit();rkJ(q,'DELETE');done(o)};
+ const stop=()=>{if(stopped)return;quit();rkJ(q,'DELETE')};
+ const info=x=>({pvp:1,pid:x.pid,n:cleanName(x.n),e:+x.e||1000,q:Math.max(0,Math.min(1,((+x.e||1000)-900)/2100)),ct:BT[x.ct]&&x.ct!=='taxi'?x.ct:'sedan',c1:hex6.test(x.c1)?x.c1:'d6452d',c2:hex6.test(x.c2)?x.c2:'8f1f1a',fin:false,cr:false,lane:1,tr:x.tr});
+ rkJ(q,'PUT',Object.assign({n:cleanName(mpNick),e:elo,t:t0,u:t0},cv));
+ hb=setInterval(()=>{if(!stopped)rkJ(q,'PATCH',{u:Date.now()})},2000);
+ const poll=async()=>{if(stopped||busy||att)return;busy=true;const all=await rkJ('q');busy=false;if(stopped)return;if(!alive()){stop();return}
+  const now=Date.now();if(all)for(const k in all){const x=all[k];if(x&&typeof x==='object'){const o=seen.get(k);if(!o||o.u!==x.u)seen.set(k,{u:x.u,at:now})}}
+  const me=all&&all[myPid];
+  if(me&&me.mid){att=true;const mid=me.mid,m=await rkJ('m/'+mid);if(stopped)return;
+   if(!m||m.b!==myPid){rkJ(q+'/mid','DELETE');att=false;return}
+   await rkJ('m/'+mid+'/ok','PUT',myPid);fin(Object.assign(info({pid:m.a,n:m.an,e:m.ae,ct:m.act,c1:m.ac1,c2:m.ac2,tr:m.tr}),{mid,role:'b'}));return}
+  if(now-t0>7000){fin(null);return}
+  const w=120+Math.floor((now-t0)/1000)*45;let best=null;
+  for(const k in all||{}){if(k===myPid)continue;const x=all[k];if(!x||typeof x!=='object'||x.mid||typeof x.e!=='number'||typeof x.t!=='number'||!(x.t>t0||(x.t===t0&&k>myPid)))continue;
+   const o=seen.get(k);if(!o||now-o.at>6000)continue;const df=Math.abs(x.e-elo);if(df<=w&&(!best||df<best.df))best={k,x,df}}
+  if(!best)return;
+  att=true;const mid=myPid+'_'+now.toString(36);
+  await rkJ('m/'+mid,'PUT',{a:myPid,b:best.k,an:cleanName(mpNick),ae:elo,act:cv.ct,ac1:cv.c1,ac2:cv.c2,tr:trk});
+  await rkJ('q/'+best.k+'/mid','PUT',mid);
+  for(let i=0;i<10&&!stopped;i++){await new Promise(r=>setTimeout(r,400));const ok=await rkJ('m/'+mid+'/ok');
+   if(ok===best.k){fin(Object.assign(info(Object.assign({pid:best.k},best.x)),{mid,role:'a'}));return}}
+  if(!stopped){rkJ('m/'+mid,'DELETE');rkJ('q/'+best.k+'/mid','DELETE');att=false}};
+ tm=setInterval(poll,1100);poll();return stop}
+function rkNetStart(o){o.s={d:0,x:lx(1),f:0,at:0,v:0,seen:Date.now()};o.mf=0;rkSd=0;if(rkES)rkES.close();
+ const ap=d=>{const s=o.s,now=Date.now();if(d.d!=null){const nd=Math.max(0,Math.min(5000,+d.d||0));if(s.at&&now-s.at>40&&nd>=s.d){const v=Math.min(60,(nd-s.d)/((now-s.at)/1000));s.v=s.v?s.v*.5+v*.5:v}s.d=nd;s.at=now}
+  if(d.x!=null)s.x=Math.max(-20,Math.min(20,+d.x||0));if(d.f!=null)s.f=+d.f|0;s.seen=now};
+ rkES=new EventSource(FB+'/rk/m/'+o.mid+'/s/'+o.pid+'.json');
+ const h=e=>{try{const j=JSON.parse(e.data),d=j.data,p=j.path||'/';if(d==null)return;if(p==='/'){if(typeof d==='object')ap(d)}else ap({[p.slice(1)]:d})}catch(_){}};
+ rkES.addEventListener('put',h);rkES.addEventListener('patch',h)}
+function rkNetStop(){if(rkWait){clearInterval(rkWait);rkWait=0;if(rkOpp&&rkOpp.pvp&&!rkDone){rkDone=true;eloCalc(rkOpp.e,0);try{localStorage.removeItem('race3d-rk-pend')}catch(e){}eloUi()}}
+ if(rkES){rkES.close();rkES=null;const mid=rkOpp&&rkOpp.mid;if(mid)setTimeout(()=>rkJ('m/'+mid,'DELETE'),15000)}}
+function rkOd(){const s=rkOpp.s;return s.f?s.d:s.d+s.v*Math.min(1.2,(Date.now()-s.at)/1000)}
+function rkSend(force,f){const o=rkOpp;if(!o||!o.pvp||!FB)return;const now=Date.now();if(!force&&now-rkSd<200)return;rkSd=now;if(f)o.mf=f;
+ fetch(FB+'/rk/m/'+o.mid+'/s/'+myPid+'.json',{method:'PUT',keepalive:!!force,body:JSON.stringify({d:Math.round(dist*10)/10,x:Math.round(px*100)/100,f:o.mf|0,u:now})}).catch(()=>{});
+ if(f)setTimeout(()=>rkSend(true),600)}
+// Итог по состоянию соперника: null — бой продолжается; dead=true — вы уже разбились на md м
+function rkJudge(dead,md){const s=rkOpp.s,now=Date.now();
+ if(s.f===1)return{S:0,why:'Соперник пришёл к финишу первым'};
+ if(s.f===3)return{S:1,why:'Соперник вышел из боя'};
+ if(s.f===2){if(dead)return md>s.d?{S:1,why:'соперник разбился на '+Math.floor(s.d)+' м'}:md<s.d?{S:0,why:'соперник проехал '+Math.floor(s.d)+' м'}:{S:.5,why:'ничья'};
+  if(md>s.d)return{S:1,why:'Вы проехали дальше разбившегося соперника'};return null}
+ if(now-s.seen>10000)return{S:1,why:'Соперник отключился'};
+ if(dead&&rkOd()>md)return{S:0,why:'соперник уже проехал дальше'};return null}
+function rkTickPvp(dt,wv){const o=rkOpp,s=o.s;rkT+=dt;if(!TR.f1)for(const m of debris)if(m.userData.rk)m.position.z+=wv*dt;
+ if(s.f===2&&!o.cr){o.cr=true;rkBotCrash()}
+ rkSend(false);const r=rkJudge(false,dist);if(r)return rkFinish(r.S,r.why);
+ if(dist>=RK_LEN){rkSend(true,1);return rkFinish(1,'Вы пересекли финиш первым!')}
+ const od=rkOd(),gap=(od-dist)*WPD;rkGap+=(gap-rkGap)*(1-Math.exp(-dt*4));const tx=s.x;rkGhX+=(tx-rkGhX)*(1-Math.exp(-dt*6));
+ const g=rkGh.g;g.visible=!o.cr&&rkGap>-12&&rkGap<150;if(TR.f1){const mp=monacoPose(s0+rkGap,rkGhX);g.position.copy(mp.p);g.rotation.y=mp.yaw}else{g.position.set(rkGhX,0,-rkGap);g.rotation.y=-(tx-rkGhX)*.06}
+ {const ws=Math.min(s.v*40*WS*.45,34);for(const q of g.userData.w)q.sp.rotation.x-=ws*dt}
+ const gg=(RK_LEN-dist)*WPD;rkGateGap+=(gg-rkGateGap)*(1-Math.exp(-dt*6));rkGate.visible=rkGateGap<170&&rkGateGap>-10;if(TR.f1){const gp=monacoPose(s0+rkGateGap);rkGate.position.copy(gp.p);rkGate.rotation.y=gp.yaw}else rkGate.position.z=-rkGateGap;
+ rkHud()}
+function rkOverPvp(why){const stop=why==='stop'||why==='quit';running=false;dead=true;nitroHeld=false;nitroActive=false;brakeHeld=false;steerL=steerR=false;vx=0;py=pvy=0;air=false;prevGh=0;player.position.x=px;player.rotation.set(0,0,0);
+ if(stop){shake=0;sfx('brake')}else{shake=14;sfx('crash');boom()}
+ if(why==='quit'){rkSend(true,3);return rkConclude(0,'Выход из боя')}
+ const md=Math.floor(dist),pre=(stop?'Остановка':'Авария')+' на '+md+' м';rkSend(true,2);$('rkInfo').textContent=pre+' · ждём соперника…';
+ rkWait=setInterval(()=>{const r=rkJudge(true,md);if(r){clearInterval(rkWait);rkWait=0;rkConclude(r.S,pre+', '+r.why)}},300)}
+addEventListener('pagehide',()=>{try{if(rkOpp&&rkOpp.pvp&&rkM&&!rkDone)rkSend(true,3);if(FB)fetch(FB+'/rk/q/'+myPid+'.json',{method:'DELETE',keepalive:true}).catch(()=>{})}catch(e){}});
 
 // ===== Геймпад (Xbox и другие контроллеры) =====
 // Руль: левый стик или крестовина. Нитро: RT или A. Тормоз: LT или B. Пауза: Start. Y: полный экран.
