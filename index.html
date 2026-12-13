@@ -2139,5 +2139,39 @@ if('serviceWorker' in navigator){
 }
 </script>
 
+
+<style>
+#xfBtn{position:fixed;left:6px;top:6px;z-index:99998;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:16px;opacity:.45}
+#xfBox{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:14px;font-family:sans-serif}
+#xfBox.on{display:flex}
+#xfIn{background:#1c2430;color:#fff;border-radius:14px;padding:16px;width:min(100%,420px);max-height:92vh;overflow:auto}
+#xfIn h3{margin:0 0 8px;font-size:18px}#xfIn p{margin:6px 0;font-size:13px;opacity:.85}
+#xfIn textarea{width:100%;height:110px;box-sizing:border-box;border-radius:8px;border:1px solid #556;background:#0d131a;color:#fff;font:12px monospace;padding:6px}
+#xfIn button{margin:6px 6px 0 0;padding:9px 13px;border:0;border-radius:8px;background:#2f7cf6;color:#fff;font-size:14px}
+#xfIn button.g{background:#445}
+#xfMsg{min-height:18px;font-size:13px;color:#8fe39a}
+</style>
+<button id="xfBtn" type="button" aria-label="Перенос прогресса">💾</button>
+<div id="xfBox"><div id="xfIn">
+<h3>💾 Перенос прогресса</h3>
+<p><b>1.</b> На старом устройстве нажмите «Получить код» и скопируйте его.</p>
+<p><b>2.</b> На новом откройте игру, вставьте код в поле и нажмите «Загрузить».</p>
+<textarea id="xfTa" placeholder="Код прогресса" spellcheck="false"></textarea>
+<div><button id="xfExp" type="button">Получить код</button><button id="xfCp" type="button" class="g">Копировать</button><button id="xfImp" type="button">Загрузить</button><button id="xfX" type="button" class="g">Закрыть</button></div>
+<div id="xfMsg"></div>
+</div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},P='race3d-',ta=$('xfTa'),msg=$('xfMsg');
+function say(t,bad){msg.style.color=bad?'#ff8a8a':'#8fe39a';msg.textContent=t}
+function enc(s){return btoa(unescape(encodeURIComponent(s)))}
+function dec(s){return decodeURIComponent(escape(atob(s)))}
+$('xfBtn').onclick=function(){$('xfBox').classList.add('on');say('')};
+$('xfX').onclick=function(){$('xfBox').classList.remove('on')};
+$('xfExp').onclick=function(){try{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(P)===0)o[k]=localStorage.getItem(k)}ta.value='R3D1:'+enc(JSON.stringify(o));say('Готово: '+Object.keys(o).length+' параметров. Нажмите «Копировать».')}catch(e){say('Ошибка: '+e.message,1)}};
+$('xfCp').onclick=function(){ta.select();ta.setSelectionRange(0,ta.value.length);var ok=false;try{ok=document.execCommand('copy')}catch(e){}if(!ok&&navigator.clipboard)navigator.clipboard.writeText(ta.value).then(function(){say('Скопировано')},function(){say('Выделите и скопируйте вручную',1)});else say(ok?'Скопировано':'Выделите и скопируйте вручную',!ok)};
+$('xfImp').onclick=function(){try{var v=ta.value.trim();if(v.indexOf('R3D1:')!==0)throw new Error('неверный код');var o=JSON.parse(dec(v.slice(5))),n=0;for(var k in o){if(k.indexOf(P)===0){localStorage.setItem(k,o[k]);n++}}say('Загружено: '+n+'. Перезапуск…');setTimeout(function(){location.reload()},700)}catch(e){say('Не удалось: '+e.message,1)}};
+})();
+</script>
 </body>
 </html>
